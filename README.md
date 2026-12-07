@@ -6,6 +6,8 @@ This repository contains the complete preprint and Lean 4 formalizations accompa
 
 > **Unconditional Resolution of the Primorial-Wheel Equidistribution Lemma (Lemma A) and Exact Coagulation-Energy Formulation of the $x = 0$ Twin-Prime Frontier**
 
+**Zenodo:** DOI [10.5281/zenodo.24946083](https://doi.org/10.5281/zenodo.24946083) (v1.0.1, preprint and Lean files).
+
 ## Contents
 
 - `paper/Paper15_Unconditional_LemmaA_and_Coagulation_Frontier_X0.pdf` — Compiled preprint (PDF).
