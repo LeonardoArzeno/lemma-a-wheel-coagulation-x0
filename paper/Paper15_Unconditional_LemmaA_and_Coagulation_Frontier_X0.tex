@@ -1,0 +1,349 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathrsfs}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=2.3cm]{geometry}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Cov}{\operatorname{Cov}}
+
+\title{\textbf{Unconditional Resolution of the Primorial-Wheel Equidistribution Lemma (Lemma~A) and Exact Coagulation-Energy Formulation of the $x = 0$ Twin-Prime Frontier}}
+
+\author{Leonardo Arzeno\thanks{ORCID: \texttt{0009-0006-0536-4673}. All main theorems of Sections~\ref{sec:lemmaA}--\ref{sec:coag} are formally verified in Lean~4.32.0 + Mathlib~v4.32.0 with zero \texttt{sorry}, zero warnings, and standard axioms only (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}): six modules in \texttt{lema\_a/} (2{,}346 lines) for Lemma~A and \texttt{lema\_b\_coagulacao/CoagulacaoX0.lean} (708 lines) for the $x = 0$ obstructions and identities.}}
+
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In the primorial-wheel Haar reduction of the Twin Prime Conjecture~\cite{ArzenoHaar2026}, the existence of twin primes in $(z, z^2)$ is reduced to two explicit analytical problems on the antiperiodic cumulative parity telegraph $\varepsilon_M(x) = (-1)^{Z_M(x)}$ ($M = P(z) = \prod_{p \le z} p$, $W = z^2$): \emph{Open Lemma~A} (average $L^2$ equidistribution over starting points $x \in [0, 2M)$) and \emph{Open Lemma~B} (pointwise non-emptiness at $x = 0$). In this paper we resolve Lemma~A unconditionally and establish an exact, sign-free algebraic and coagulation-energy framework for the remaining $x = 0$ frontier, with complete Lean~4 machine verification.
+\begin{enumerate}
+  \item \emph{Unconditional resolution of Lemma~A (Lean~4 verified).} Using a five-step elementary proof (sub-block decomposition, second moment, exact CRT peeling, single-element coin expansion, and local zero-mean pair-correlation bounds relying solely on Chebyshev's estimates from Mathlib), we prove an explicit power-saving bound (\texttt{lema\_A\_explicito}):
+  \[
+    \frac{1}{2M}\sum_{x=0}^{2M-1} a_W(x)^2 \;\le\; W^2 \cdot \frac{142 + 8\cdot 35\,e^{138}\,(128(t+1))^{92}}{4^t}, \qquad t = \left\lfloor \frac{\lfloor \log_4 z \rfloor}{128} \right\rfloor \ge 3,
+  \]
+  yielding $\mathrm{RMS}_{x}(a_W) \le C\, W^{1 - 1/512}(\log W)^{46} = o(W)$ (\texttt{lema\_A\_telegrafo}) and bounding the fraction of empty length-$W$ windows on the wheel by $O(z^{-1/128}(\log z)^{92})$.
+  \item \emph{Exact obstructions separating $x = 0$ from the wheel average (Lean~4 verified).} We formally prove (a)~the CRT scale clash (\texttt{teto\_crt\_em\_x0}, \texttt{conflito\_escalas\_crt}): via Mathlib's Chebyshev bound $\theta(H) \ge H/4$ ($H \ge 160{,}000$), any $H$ with $P(H) \le z^2$ obeys $H \le 8\log z$, contradicting $H \ge c(\log z)^2$ for every $c > 0$ and all sufficiently large $z$; and (b)~the $L^1$ obstruction (\texttt{soma\_hp\_zero}, \texttt{norma\_L1\_hp\_eq\_quatro}): for every $p \ge 5$, the zero-mean local indicator factor $h_p$ on $\Z/p\Z$ has $\sum_{k \bmod p} |h_p(k)| = 4$, whereas the wheel-averaged pair factor $g_p$ in Lemma~A has $\sum_{k \bmod p} |g_p(k)| \le 8p/(p-2)^2 = O(1/p)$.
+  \item \emph{Exact $x = 0$ contraction and Smoluchowski coagulation-energy identities (Lean~4 verified).} Removing the $\pm 1$ parity involution, we formalize: (a)~the exact prime-by-prime telegraph contraction $\overline{\chi\varepsilon} = (1 - 2\rho)\bar{\varepsilon} + \Cov(\chi,\varepsilon)$; (b)~arithmetic kill isolation ($q \ge 5$ prime, $1 \le n_1 < n_2$, $6 \mid n_i$, $q \mid n_i^2 - 1 \implies n_2 - n_1 \ge q - 2$); (c)~the exact discrete Smoluchowski increment $E(g') - E(g) = 2\sum_{(a,c)\in K} ac$ for the gap energy $E = \sum g_i^2$; (d)~the Cauchy--Schwarz and discrete Gronwall non-gelification criterion $\sum_{j < k} \eta_j < \log(L^2/(2E_0)) \implies |S_k| \ge 1$; and (e)~the exact BBGKY--Buchstab factorization showing why pure BBGKY closure ($\beta(q) = 1$) reduces to beating the parity factor~$2$ on the disjoint kill sum $\sum |K(q)|$.
+  \item \emph{Computational certification up to $W = 4 \times 10^{18}$.} By monotonicity across all $52{,}251$ consecutive intervals of an exact $\pi_2$ table, we certify unconditionally that $\pi_2(z^2) - \pi_2(z) > 0$ (Lemma~B) holds for every integer $4 \le z \le 2 \times 10^9$, and report direct coagulation diagnostics at $z = 300, 1000$ ($\overline{\beta}_{\mathrm{tail}} = 0.9801, 0.9921$).
+\end{enumerate}
+\end{abstract}
+
+\noindent\textbf{Keywords:} Twin Prime Conjecture, primorial wheel, equidistribution, Chinese Remainder Theorem, Smoluchowski coagulation, Buchstab identity, Lean~4 formalization.
+
+\noindent\textbf{MSC 2020:} 11N05, 11N36, 11A41, 68V20.
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+%======================================================================
+
+In~\cite{ArzenoHaar2026}, we established a formally verified Haar-wavelet reduction of the Twin Prime Conjecture on the finite primorial wheel $\Z/2M\Z$, where $M = P(z) = \prod_{p \le z} p$ and $W = z^2$. Let
+\[
+  S_M \;:=\; \{n \in \Z : \gcd(n^2 - 1, M) = 1\}
+\]
+be the set of wheel survivors. Because $n \in (z, z^2)$ satisfies $\gcd(n^2 - 1, P(z)) = 1$ if and only if both $n - 1$ and $n + 1$ are prime, the non-emptiness of $S_M \cap (z, z^2)$ is equivalent to the existence of a twin-prime pair in $(z, z^2)$. Define the cumulative survivor count $Z_M(y) := \#(S_M \cap [0, y))$, the antiperiodic parity telegraph $\varepsilon_M(y) := (-1)^{Z_M(y)}$ (which satisfies $\varepsilon_M(y + M) = -\varepsilon_M(y)$ for all $z \ge 3$), and the length-$W$ window sum
+\[
+  a_W(x) \;:=\; \sum_{j=0}^{W-1} (-1)^{Z_M(x + j)}, \qquad x \in \{0, 1, \dots, 2M - 1\}.
+\]
+Whenever $S_M \cap [x, x + W) = \emptyset$, the telegraph stays constant across the window and $|a_W(x)| = W$.
+
+In~\cite{ArzenoHaar2026}, two open problems were isolated:
+\begin{itemize}
+  \item \textbf{Open Lemma~A (Wheel-average equidistribution):} $\mathrm{RMS}_{x \in [0, 2M)}(a_W) = o(W)$ as $z \to \infty$.
+  \item \textbf{Open Lemma~B (Pointwise $x = 0$ non-emptiness):} $S_M \cap (z, z^2) \neq \emptyset$ for all sufficiently large $z$.
+\end{itemize}
+
+This paper has two objectives. First, in Section~\ref{sec:lemmaA}, we present the \textbf{unconditional, Lean-4-verified proof of Lemma~A} with an explicit power-saving rate $W^{1 - 1/512}(\log W)^{46}$, closing the first open problem of~\cite{ArzenoHaar2026} completely. Second, in Sections~\ref{sec:obstructions}--\ref{sec:cert}, we analyze the remaining single-point frontier at $x = 0$: we isolate the exact scale and $L^1$ obstructions preventing direct transfer of the wheel-average proof to $x = 0$, develop and formalize in Lean~4 a sign-free Smoluchowski gap-coagulation energy formulation (with Cauchy--Schwarz, discrete Gronwall non-gelification, and exact BBGKY--Buchstab reduction), and rigorously certify Lemma~B for every integer $4 \le z \le 2 \times 10^9$ ($W \le 4 \times 10^{18}$).
+
+All Lean~4 proofs compile from scratch under Lean~4.32.0 + Mathlib~v4.32.0 with exit code~$0$, zero warnings, zero \texttt{sorry}, and only the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+
+%======================================================================
+\section{Unconditional Proof of Lemma~A (Lean~4 Verified)}\label{sec:lemmaA}
+%======================================================================
+
+For a modulus $n \in \N$, call $x \in \Z/n\Z$ a \emph{survivor} (\texttt{Sob n x}) if $x^2 - 1 \in (\Z/n\Z)^\times$. Define the local survivor count
+\[
+  \operatorname{cont}(n, x, j) \;:=\; \#\{0 \le i < j : \operatorname{Sob}(n, x + i)\},
+\]
+the block sum $\operatorname{bloco}(n, W, x) := \sum_{j=0}^{W-1} (-1)^{\operatorname{cont}(n, x, j)}$, and the autocorrelation
+\[
+  \operatorname{corr}(n, h) \;:=\; \sum_{x \in \Z/n\Z} (-1)^{\operatorname{cont}(n, x, h)}.
+\]
+Since $Z_M(x + j) = Z_M(x) + \operatorname{cont}(M, x, j)$, we have $a_W(x) = (-1)^{Z_M(x)}\operatorname{bloco}(M, W, x)$ (\texttt{aW\_eq}), and averaging $a_W(x)^2$ over $x \in [0, 2M)$ equals averaging $\operatorname{bloco}(M, W, x)^2$ over $x \in \Z/M\Z$ (\texttt{soma\_aW\_sq}).
+
+\begin{theorem}[Explicit Lemma~A; \texttt{LemaA.lema\_A\_explicito}]\label{thm:lemmaA_exp}
+Let $z \in \N$, $M = P(z)$, $W = z^2$, and $t := \lfloor \lfloor \log_4 z \rfloor / 128 \rfloor$. If $t \ge 3$, then
+\begin{equation}\label{eq:lemmaA_exp}
+  \sum_{x \in \Z/M\Z} \operatorname{bloco}(M, W, x)^2
+  \;\le\; M\, W^2 \cdot \frac{142 + 8 \cdot 35\, e^{138}\,(128(t + 1))^{92}}{4^t}.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Asymptotic Lemma~A; \texttt{LemaA.lema\_A\_telegrafo}]\label{cor:lemmaA}
+For every $\varepsilon > 0$ there exists $z_0 \in \N$ such that for all $z \ge z_0$, with $M = P(z)$ and $W = z^2$,
+\[
+  \frac{1}{2M}\sum_{x=0}^{2M-1} a_W(x)^2 \;\le\; \varepsilon\, W^2.
+\]
+In particular, since $4^t \ge z^{1/128}/16$, the root-mean-square satisfies
+\[
+  \mathrm{RMS}_{x \in [0, 2M)}(a_W) \;\le\; C\, W^{1 - 1/512} (\log W)^{46},
+\]
+and by Markov's inequality the fraction of empty length-$W$ windows on $\Z/2M\Z$ obeys
+\[
+  \frac{\#\{x \in [0, 2M) : S_M \cap [x, x+W) = \emptyset\}}{2M}
+  \;\le\; \frac{1}{2M}\sum_{x=0}^{2M-1}\frac{a_W(x)^2}{W^2}
+  \;\ll\; z^{-1/128} (\log z)^{92}.
+\]
+\end{corollary}
+
+\subsection{Architecture of the Five-Step Elementary Proof}
+
+The formal proof spans six modules in \texttt{lema\_a/} ($2{,}346$ lines total, compiling in $169\text{ s}$) and avoids all deep analytic inputs (no Mertens' theorem, no Chernoff tail bounds, no Gallagher pair-correlation theorem); the only prime-number estimates used are Mathlib's elementary Chebyshev bounds on $\theta(x)$ (\texttt{LemaAPrimos.lean}).
+
+\begin{enumerate}
+  \item \textbf{Step~1: Sub-block decomposition (\texttt{LemaARoda.passo1}).} Writing $W = K H + r$ with $0 \le r < H$, splitting $[x, x + W)$ into $K$ blocks of length $H$ plus a remainder of length $r$ and applying Cauchy--Schwarz gives
+  \[
+    \sum_{x \in \Z/M\Z} \operatorname{bloco}(M, W, x)^2
+    \;\le\; (K + 1)\left(K \sum_{x \in \Z/M\Z} \operatorname{bloco}(M, H, x)^2 + M r^2\right).
+  \]
+  \item \textbf{Step~2: Second moment via autocorrelations (\texttt{LemaARoda.passo2}).} Expanding the square of $\operatorname{bloco}(M, H, x)$ and using translation invariance on $\Z/M\Z$ gives
+  \[
+    \sum_{x \in \Z/M\Z} \operatorname{bloco}(M, H, x)^2
+    \;\le\; 2H \sum_{d=0}^{H-1} |\operatorname{corr}(M, d)|.
+  \]
+  \item \textbf{Step~3: Exact CRT peeling (\texttt{LemaACRT.passo3}).} Factor $M = M_0 Q$, where $Q = \prod_{q \in Q_s} q$ is a subset of primes $q > H$ and $M_0 = M / Q$. Since $h < q$ for every $q \in Q_s$, the shifts $x, x+1, \dots, x+h-1$ are pairwise distinct modulo every $q \in Q_s$. By the Chinese Remainder Theorem, summing over $x \bmod Q$ for each fixed $y \bmod M_0$ depends only on the number $k = \operatorname{cont}(M_0, y, h)$ of $M_0$-survivors in $[y, y+h)$:
+  \[
+    \operatorname{corr}(M_0 Q, h) \;=\; Q \sum_{y \in \Z/M_0\Z} F_{Q_s}\!\big(\operatorname{cont}(M_0, y, h)\big),
+  \]
+  where $F_{Q_s}(k) = \E_{u \bmod Q}\big[(-1)^{\#\{\text{$Q$-survivors among $k$ distinct residues}\}}\big]$.
+  \item \textbf{Step~4: Single-element coin identity (\texttt{LemaAMoeda.passo4}).} Conditioning on a single $M_0$-survivor among $n + 1$ elements and expanding $\prod_{q \in Q_s}$ over subsets $T \subseteq Q_s$ of primes killing the remaining $n$ elements gives an exact algebraic bound (with no probability theory): for all $n \ge 0$ and all $q \in Q_s$ with $2n + 4 \le q$,
+  \[
+    |F_{Q_s}(n + 1)|
+    \;\le\; \left|1 - 2\prod_{q \in Q_s}\left(1 - \frac{2}{q}\right)\right|
+    + 16 n \sum_{q \in Q_s} \frac{1}{q(q - 2n)},
+  \]
+  using the balls-in-boxes identity $\big|\sum_{k=0}^n \binom{n}{k}(-2)^k (n - k)^t\big| \le n^t$ (\texttt{abs\_G\_le}). A greedy selection (\texttt{LemaAPrimos.guloso}) chooses $Q_s \subset (A, z]$ with $\prod_{q \in Q_s}(1 - 2/q) \in [\frac{1}{2} - \frac{1}{A}, \frac{1}{2}]$, making the first term $\le 2/A$.
+  \item \textbf{Step~5: Empty $M_0$-windows via local zero-mean factors (\texttt{LemaAVariancia.passo5}).} Since $F_{Q_s}(0) = 1$, it remains to bound the number of $y \bmod M_0$ with $\operatorname{cont}(M_0, y, h) = 0$. Writing the normalized pair correlation as $S(d) = \prod_{p \mid M_0} (1 + g_p(d))$ with
+  \[
+    g_p(d) \;:=\; \frac{p \cdot c_{\mathrm{par}}(p, d)}{c_{\mathrm{par}}(p, 0)^2} - 1,
+    \qquad c_{\mathrm{par}}(p, d) := \#\{y \bmod p : \operatorname{Sob}(p, y) \wedge \operatorname{Sob}(p, y + d)\},
+  \]
+  each $g_p$ is $p$-periodic with mean zero ($\sum_{k < p} g_p(k) = 0$, \texttt{soma\_gp}) and $L^1$ norm $\sigma_p := \sum_{k < p} |g_p(k)| \le \frac{8p}{(p-2)^2}$ for $p \ge 5$ ($\sigma$\texttt{p\_le\_primo}). Expanding the product and bounding each incomplete sum by a full period (\texttt{abs\_soma\_inicial\_le}) yields
+  \begin{equation}\label{eq:soma_S}
+    \left|\sum_{d=0}^{L-1} S(d) - L\right| \;\le\; B_{\mathrm{fat}}(M_0) - 1,
+    \qquad B_{\mathrm{fat}}(M_0) := \prod_{p \mid M_0} (1 + \sigma_p) = (\log z)^{O(1)},
+  \end{equation}
+  uniformly in $L$, whence Chebyshev's inequality gives $\#\{y \bmod M_0 : \operatorname{cont}(M_0, y, h) = 0\} \le 2 M_0 B_{\mathrm{fat}}(M_0) / h$. Choosing $A = 4^{4t}$, $H = 4^{2t}$, and $h_0 = 4^t$ yields~\eqref{eq:lemmaA_exp}.
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\caption{Formal verification summary of the Lean~4 modules (Lean~4.32.0 + Mathlib~v4.32.0, zero \texttt{sorry}, zero warnings, standard axioms only).}
+\label{tab:lean}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Module & Path & Lines & Main Theorems \\
+\midrule
+\texttt{LemaARoda} & \texttt{lema\_a/LemaARoda.lean} & 226 & \texttt{passo1}, \texttt{passo2} \\
+\texttt{LemaACRT} & \texttt{lema\_a/LemaACRT.lean} & 282 & \texttt{passo3} \\
+\texttt{LemaAMoeda} & \texttt{lema\_a/LemaAMoeda.lean} & 392 & \texttt{abs\_G\_le}, \texttt{passo4} \\
+\texttt{LemaAVariancia} & \texttt{lema\_a/LemaAVariancia.lean} & 537 & \texttt{soma\_S\_inicial}, \texttt{passo5} \\
+\texttt{LemaAPrimos} & \texttt{lema\_a/LemaAPrimos.lean} & 388 & \texttt{guloso}, \texttt{Bfat\_le} \\
+\texttt{LemaA} & \texttt{lema\_a/LemaA.lean} & 521 & \texttt{lema\_A\_explicito}, \texttt{lema\_A\_telegrafo} \\
+\midrule
+\texttt{CoagulacaoX0} & \texttt{lema\_b\_coagulacao/CoagulacaoX0.lean} & 708 & All theorems of Sections~\ref{sec:obstructions}--\ref{sec:coag} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\section{Exact Obstructions at the $x = 0$ Frontier}\label{sec:obstructions}
+%======================================================================
+
+Corollary~\ref{cor:lemmaA} resolves Open Lemma~A and proves that empty length-$W$ windows are polynomially rare ($O(z^{-1/128}(\log z)^{92})$) on $\Z/2M\Z$. However, the single starting point $x = 0$ has Haar measure $1/(2M) \approx e^{-z} \ll z^{-1/128}$, so Markov's inequality on Lemma~A cannot exclude $x = 0$. Two sharp structural obstructions explain why the proof techniques of Section~\ref{sec:lemmaA} do not transfer directly to the fixed interval $(z, z^2)$:
+
+\subsection{Scale Clash in CRT Peeling (Lean~4 Verified)}
+If Steps~1--2 of Lemma~A are applied inside the single window $(z, z^2)$ of length $L = z^2 - z - 1$, splitting into sub-blocks of length $H$ requires $H \ge c(\log z)^2$ so that a typical sub-block contains many survivors (the mean twin-prime gap is $\asymp (\log z)^2$). On the other hand, exact CRT peeling of a modulus $M_0 = P(H)$ inside an interval of length $L = z^2$ requires $P(H) \le z^2$. Asymptotically $\log P(H) = \theta(H) = (1 + o(1))H$, forcing $H \le (2 + o(1))\log z$. Using Mathlib's elementary Chebyshev lower bound $\theta(H) \ge H\log 2 - \log(H+1) - 2\sqrt{H}\log H$, we obtain an explicit, Lean-verified contradiction for every constant $c > 0$:
+
+\begin{theorem}[CRT Scale Clash at $x = 0$; \texttt{CoagulacaoX0.theta\_ge\_quarto}, \texttt{teto\_crt\_em\_x0}, \texttt{conflito\_escalas\_crt}]\label{thm:scale_clash}
+Let $P(H) := \prod_{p \le H,\, p\text{ prime}} p$.
+\begin{enumerate}
+  \item For every integer $H \ge 160{,}000$, $\theta(H) = \log P(H) \ge H/4$. Consequently, if $P(H) \le z^2$, then $H \le 8\log z$.
+  \item For every real $c > 0$, there exists $z_0 \in \N$ (explicitly $z_0 = \lceil \exp(\max(8/c + 1,\, \sqrt{160{,}000/c} + 1)) \rceil + 1$) such that for all $z \ge z_0$, no integer $H$ can simultaneously satisfy $P(H) \le z^2$ and $H \ge c(\log z)^2$.
+\end{enumerate}
+\end{theorem}
+
+Likewise, the greedy set $Q_s \subset (A, z]$ in Step~4 has $\prod_{q \in Q_s} q \gg \exp(z^{1/32}) \gg z^2$, so neither $M_0$ nor $Q$ fits inside $(z, z^2)$.
+
+\subsection{The $L^1$ Norm Obstruction at $x = 0$ (Lean~4 Verified)}
+In Step~5 (\texttt{LemaAVariancia.lean}), the incomplete sum bound~\eqref{eq:soma_S} works for \emph{any} $L$ (even $L \ll M_0$) because the local pair factor $g_p$ satisfies $\sigma_p = \sum_{k \bmod p}|g_p(k)| \le \frac{8p}{(p-2)^2} = O(1/p)$, keeping $\prod_{p \le z}(1 + \sigma_p) = (\log z)^{O(1)}$.
+
+If one attempts the identical incomplete-sum factorization directly on the unaveraged survivor indicator $\mathbf{1}_{S_M}(n) = \prod_{p \le z}\left(1 - \frac{2}{p}\right)(1 + h_p(n))$ at $x = 0$, where
+\[
+  h_p(k) \;:=\; \frac{\frac{2}{p} - \mathbf{1}_{k \equiv \pm 1 \pmod p}}{1 - \frac{2}{p}},
+\]
+the local $L^1$ norm jumps from $O(1/p)$ to the constant~$4$:
+
+\begin{theorem}[$L^1$ Obstruction at $x = 0$; \texttt{CoagulacaoX0.soma\_hp\_zero}, \texttt{norma\_L1\_hp\_eq\_quatro}]\label{thm:L1}
+For every integer $p \ge 5$,
+\[
+  \sum_{k \in \Z/p\Z} h_p(k) \;=\; 0
+  \qquad\text{and}\qquad
+  \sum_{k \in \Z/p\Z} |h_p(k)| \;=\; 4.
+\]
+\end{theorem}
+
+Consequently, applying the period-bounding trick of \texttt{LemaAVariancia.lean} to $\mathbf{1}_{S_M}(n)$ at $x = 0$ produces the error $\prod_{5 \le p \le z}(1 + 4) = 5^{\pi(z) - 2}$, reproducing Legendre's classical exponential inclusion--exclusion barrier. Averaging over $y \bmod p$ in $g_p(d)$ is precisely what collapses the $O(1)$ spike at $k \equiv \pm 1 \pmod p$ down to $O(1/p)$.
+
+%======================================================================
+\section{Exact Algebraic and Coagulation-Energy Formulation at $x = 0$}\label{sec:coag}
+%======================================================================
+
+All theorems in this section are formally verified in \texttt{lema\_b\_coagulacao/CoagulacaoX0.lean} (zero \texttt{sorry}, standard axioms only).
+
+\subsection{Prime-by-Prime Telegraph Contraction}
+Let $I$ be a finite nonempty window (e.g.\ $I = (z, z^2) \cap \Z$, $|I| = L$) and denote empirical mean and covariance by $\overline{f} := |I|^{-1}\sum_{i \in I} f(i)$ and $\Cov(f, g) := |I|^{-1}\sum_{i \in I}(f(i) - \overline{f})(g(i) - \overline{g})$. When a prime $q$ is added to the sieve, the cumulative telegraph updates as $\varepsilon_{P(q)} = \chi_q \cdot \varepsilon_{P(q^-)}$, where $\chi_q(n) \in \{-1, +1\}$ flips sign on a subset $A_q \subseteq I$ of density $\rho_q := |I \cap A_q|/|I|$.
+
+\begin{theorem}[Telegraph Contraction; \texttt{CoagulacaoX0.contracao\_telegrafo}, \texttt{contracao\_telegrafo\_abs}]\label{thm:contraction}
+For any nonempty finite set $I$, subset $A$, and function $\varepsilon : I \to \R$, letting $\chi(i) := -1$ for $i \in A$ and $+1$ otherwise, and $\rho := |I \cap A|/|I|$,
+\[
+  \overline{\chi \varepsilon} \;=\; (1 - 2\rho)\,\overline{\varepsilon} + \Cov(\chi, \varepsilon).
+\]
+Moreover, if $|\overline{\varepsilon}| \le 1$ and $|\overline{\chi \varepsilon}| = 1$ (as forced by an empty window), then
+\[
+  |\Cov(\chi, \varepsilon)| \;\ge\; 1 - |1 - 2\rho|.
+\]
+\end{theorem}
+
+\subsection{Sign-Free Discrete Smoluchowski Coagulation Energy}
+To eliminate the $\pm 1$ parity involution entirely, track the consecutive gaps $g_0, g_1, \dots, g_{|S(q)|}$ between survivors of $S(q) := \{n \in (z, z^2) : \gcd(n^2 - 1, P(q)) = 1\}$ (including the endpoints $z$ and $z^2$, so $\sum_i g_i = L + 1$). Define the \emph{coagulation energy}
+\[
+  E(q) \;:=\; \sum_{i=0}^{|S(q)|} g_i^2.
+\]
+When prime $q$ removes a survivor $s_i \in K(q) := \{n \in S(q^-) : q \mid n^2 - 1\}$, the two adjacent gaps $g_{i-1}$ and $g_i$ merge into $g_{i-1} + g_i$. Crucially, for $q \ge 5$, kills are arithmetically separated:
+
+\begin{theorem}[Arithmetic Kill Isolation; \texttt{CoagulacaoX0.coprimo6\_iff\_dvd6}, \texttt{abates\_isolados\_mod6}]\label{thm:isolation}
+For every $n \ge 1$, $\gcd(n^2 - 1, 6) = 1$ if and only if $6 \mid n$. If $q \ge 5$ is prime and $1 \le n_1 < n_2$ satisfy $6 \mid n_1$, $6 \mid n_2$, $q \mid (n_1^2 - 1)$, and $q \mid (n_2^2 - 1)$, then
+\[
+  n_2 - n_1 \;\ge\; q - 2.
+\]
+\end{theorem}
+
+\begin{proof}
+Since $q$ is prime and $n^2 - 1 = (n - 1)(n + 1)$, each $n_i$ satisfies $q \mid (n_i - 1)$ or $q \mid (n_i + 1)$. If both share the same sign, $q \mid (n_2 - n_1)$, so $n_2 - n_1 \ge q$. If $q \mid (n_1 - 1)$ and $q \mid (n_2 + 1)$, then $q \mid (n_2 - n_1 + 2)$, so $n_2 - n_1 \ge q - 2$. Finally, if $q \mid (n_1 + 1)$ and $q \mid (n_2 - 1)$, then $q \mid (n_2 - n_1 - 2)$; since $6 \mid (n_2 - n_1)$ and $n_2 > n_1$, we have $n_2 - n_1 \ge 6 > 2$, forcing $n_2 - n_1 - 2 \ge q$, hence $n_2 - n_1 \ge q + 2$.
+\end{proof}
+
+In particular, in the Buchstab tail $q \in (z^{2/3}, z]$, two kills of $q$ are separated by at least $z^{2/3} - 2$, so simultaneous adjacent kills are negligible and each kill is an isolated binary merger.
+
+\begin{theorem}[Exact Discrete Smoluchowski Energy; \texttt{CoagulacaoX0.energia\_fusao\_isolada}, \texttt{energia\_fusao\_isolada\_mono}]\label{thm:smoluchowski}
+When a set $K$ of isolated survivors is removed, merging each adjacent pair $(a, c) \in K$ into $a + c$, the total length $\sum g_i$ is preserved and the coagulation energy satisfies the exact identity
+\[
+  E(g') - E(g) \;=\; 2 \sum_{(a, c) \in K} a c.
+\]
+In particular, $E(g') \ge E(g)$ whenever all gaps are non-negative.
+\end{theorem}
+
+\begin{theorem}[Cauchy--Schwarz and Discrete Gronwall Non-Gelification; \texttt{CoagulacaoX0.cota\_cauchy\_schwarz\_lacunas}, \texttt{nao\_gelificacao\_implica\_sobrevivente}, \texttt{gronwall\_energia}, \texttt{criterio\_nao\_gelificacao}]\label{thm:gronwall}
+For any list of gaps $g$ with sum $L = \sum g_i$ and length $m = |S| + 1$:
+\begin{enumerate}
+  \item $L^2 \le m \cdot E(g)$; in particular, if $E(g) < L^2 / 2$, then $m \ge 2$ (at least one survivor exists).
+  \item For any positive, non-decreasing sequence of energies $E_0 \le E_1 \le \dots \le E_k$ with coagulation rates $\eta_j := (E_{j+1} - E_j)/E_j \ge 0$,
+  \[
+    E_k \;=\; E_0 \prod_{j=0}^{k-1} (1 + \eta_j) \;\le\; E_0 \exp\!\left(\sum_{j=0}^{k-1} \eta_j\right).
+  \]
+  Consequently, if
+  \begin{equation}\label{eq:nongel}
+    \sum_{j=0}^{k-1} \eta_j \;<\; \log\!\left(\frac{L^2}{2 E_0}\right),
+  \end{equation}
+  then $E_k < L^2 / 2$ and hence $|S_k| \ge 1$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Exact BBGKY--Buchstab Reduction}
+Although the non-gelification threshold~\eqref{eq:nongel} is $\approx 2\log z$ while the true sum $\sum_{y_0 < q \le z} \eta(q)$ is $O(\log\log z)$, the next exact identity pinpoints why geometric independence of gaps alone does not bypass the parity barrier:
+
+\begin{theorem}[BBGKY Factorization and Buchstab Telescoping; \texttt{CoagulacaoX0.fatoracao\_bbgky}, \texttt{buchstab\_telescopica}]\label{thm:bbgky}
+For an isolated kill set $K$ ($|K| > 0$, $|S| > 0$, $E > 0$),
+\[
+  \eta \;=\; \frac{2\sum_{(a, c) \in K} ac}{E}
+  \;=\; \frac{|K|}{|S|} \cdot \frac{2\,\left(\frac{1}{|K|}\sum_{(a,c)\in K} ac\right)}{\frac{1}{|S|} E}.
+\]
+Moreover, for any decreasing chain $S_0 \supseteq S_1 \supseteq \dots \supseteq S_k$ with disjoint kill sets $K_j = S_j \setminus S_{j+1}$,
+\[
+  |S_k| + \sum_{j=0}^{k-1} |K_j| \;=\; |S_0|.
+\]
+\end{theorem}
+
+Even under exact BBGKY closure (second factor equal to~$1$), controlling $\sum \eta(q)$ still requires bounding $\sum |K(q)|/|S(q^-)|$, i.e.\ proving $\sum_{y_0 < q \le z} |K(q)| < |S(y_0)|$ in Buchstab's identity. For $q \in (z^{2/3}, z]$, every element of $K(q)$ has the explicit bilinear form $n = r q \pm 1$ with $r \ge q$ prime and $r q \pm 2$ having no prime factor $< q$. Thus the entire $x = 0$ frontier reduces to beating the factor~$2$ of Selberg's upper bound on this explicit bilinear kill sum.
+
+%======================================================================
+\section{Computational Certification up to $W = 4 \times 10^{18}$ and Coagulation Diagnostics}\label{sec:cert}
+%======================================================================
+
+\subsection{Rigorous Certification of Lemma~B for $4 \le z \le 2 \times 10^9$}
+Let $\pi_2(x)$ denote the number of twin-prime pairs $(p, p+2)$ with $p + 2 \le x$. From the exact tabulated values of $\pi_2(x)$ in \texttt{primos.sqlite} ($144{,}064$ entries up to $x = 4 \times 10^{18}$, where $\pi_2(4 \times 10^{18}) = 3{,}023{,}463{,}123{,}235{,}320$), we verify Lemma~B for \emph{every} integer $z \in [4, 2 \times 10^9]$ by monotonicity: if $x_j \le z < x_{j+1}$ are consecutive tabulated abscissae, then
+\[
+  \pi_2(z^2) - \pi_2(z) \;\ge\; \pi_2(x_j^2) - \pi_2(x_{j+1}).
+\]
+Checking all $52{,}251$ consecutive intervals covering $[4, 2 \times 10^9]$ yields a strictly positive lower bound on every interval. At the upper endpoint $z = 2 \times 10^9$ ($W = 4 \times 10^{18}$),
+\[
+  \pi_2(4 \times 10^{18}) - \pi_2(2 \times 10^9) \;=\; 3{,}023{,}463{,}116{,}847{,}279 \;>\; 0,
+\]
+with ratio to the primorial-wheel expectation $W \prod_{3 \le p \le z}(1 - 2/p)$ equal to $0.83295$, converging monotonically toward the Hardy--Littlewood/Mertens limit $e^{2\gamma}/4 \approx 0.79305$.
+
+\subsection{Direct $x = 0$ Coagulation-Energy Diagnostics}
+Table~\ref{tab:coag} records the exact prime-by-prime evolution of $E(q)$ on $(z, z^2)$ at $z = 300$ and $z = 1000$, verifying Theorem~\ref{thm:smoluchowski} to the integer at every isolated-kill prime.
+
+\begin{table}[h]
+\centering
+\caption{Exact Smoluchowski coagulation-energy diagnostics on $(z, z^2)$ ($x = 0$).}
+\label{tab:coag}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Quantity & $z = 300$ & $z = 1000$ & Poisson / BBGKY limit \\
+\midrule
+Window length $L = z^2 - z - 1$ & $89{,}699$ & $998{,}999$ & $z^2$ \\
+Survivors $|S(z)|$ & $1{,}097$ & $8{,}134$ & $\sim \frac{C_2 z^2}{2(\log z)^2}$ \\
+$E(z) / ((L+1)\,\bar{g})$ & $1.7989$ & $1.8571$ & $2.0000$ \\
+Cauchy--Schwarz floor $(L+1)^2 / E(z)$ & $610.4$ & $4{,}380.5$ & $0.500\,|S(z)|$ \\
+Tail growth ratio $E(z) / E(z^{2/3})$ & $2.5083$ & $2.6644$ & $O(1)$ \\
+Adjacent double-kills in $q \in (z^{2/3}, z]$ & $0 / 1{,}298$ & $1 / 11{,}135$ & $o(1)$ \\
+Kill-weighted BBGKY $\overline{\beta}_{\mathrm{tail}}$ & $0.9801$ & $0.9921$ & $1.0000$ \\
+Tail sum $\sum_{z^{2/3} < q \le z} \eta(q)$ & $\approx 0.92$ & $\approx 0.98$ & vs.\ threshold $2\log z \approx 13.8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%======================================================================
+\begin{thebibliography}{9}
+
+\bibitem{ArzenoHaar2026}
+L.~Arzeno, \emph{DC-Transfer Symmetry and Haar-Wavelet Reduction on the Finite Primorial Wheel}, Preprint v1.0.0, Zenodo (2026), DOI: \texttt{10.5281/zenodo.24936649}.
+
+\bibitem{ArzenoP8}
+L.~Arzeno, \emph{Unconditional Refinements of Proposition~1a and $H_2$ via Lichtman Dispersion}, Preprint v2.3 (2026).
+
+\bibitem{ArzenoP11}
+L.~Arzeno, \emph{Filtered 2-Selmer Rigidity, Lichtman Parity Equidistribution, and One-Loop Schur Non-Renormalization}, Preprint (2026).
+
+\bibitem{ArzenoP12}
+L.~Arzeno, \emph{Uncertainty Relations for the Twin-Prime Dirac Operator and Sieve Barriers}, Preprint (2026).
+
+\end{thebibliography}
+
+\end{document}

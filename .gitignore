@@ -1,0 +1,9 @@
+*.olean
+*.ilean
+*.trace
+log_*.txt
+modulos/
+*.aux
+*.log
+*.out
+*.toc
