@@ -16,16 +16,16 @@ This repository contains the complete preprint and Lean 4 formalizations accompa
   - `LemaAMoeda.lean` (`abs_G_le`, `passo4` — single-element coin expansion)
   - `LemaAVariancia.lean` (`soma_S_inicial`, `passo5` — local zero-mean pair-correlation bounds)
   - `LemaAPrimos.lean` (`guloso`, `Bfat_le` — Chebyshev-based prime estimates)
-  - `LemaA.lean` (`lema_A_explicito`, `lema_A`, `lema_A_telegrafo` — explicit $W^{1-1/512}(\log W)^{46}$ bound and asymptotic equidistribution)
+  - `LemaA.lean` (`lema_A_explicito`, `lema_A`, `lema_A_telegrafo` — explicit bound, from which the paper derives $\mathrm{RMS} \le C\,W^{1-1/512}(\log W)^{46}$, and asymptotic equidistribution)
 - `lema_b_coagulacao/CoagulacaoX0.lean` — Complete Lean 4 formalization of the **$x = 0$ obstructions and coagulation-energy theorems** (708 lines, zero `sorry`, zero warnings, standard axioms only):
   - CRT scale clash (`theta_ge_quarto`, `teto_crt_em_x0`, `conflito_escalas_crt`)
   - Local $L^1$ obstruction (`soma_hp_zero`, `norma_L1_hp_eq_quatro`)
   - Prime-by-prime telegraph contraction (`contracao_telegrafo`, `contracao_telegrafo_abs`)
   - Arithmetic kill isolation modulo 6 (`coprimo6_iff_dvd6`, `abates_isolados_mod6`)
-  - Discrete Smoluchowski gap-coagulation energy (`energia_apos_fusao`, `energia_fusoes_disjuntas`)
-  - Cauchy–Schwarz survivor floor (`cauchy_schwarz_lacunas`, `sobreviventes_pos_de_energia`)
-  - Discrete Gronwall non-gelification criterion (`gronwall_energia_exp`, `nao_gelificacao_implica_sobreviventes`)
-  - Exact BBGKY–Buchstab factorization (`identidade_fatoracao_eta`, `buchstab_por_abates`, `barreira_paridade_buchstab`)
+  - Discrete Smoluchowski gap-coagulation energy (`energia_fusao_isolada`, `energia_fusao_isolada_mono`)
+  - Cauchy–Schwarz survivor floor (`cota_cauchy_schwarz_lacunas`, `nao_gelificacao_implica_sobrevivente`)
+  - Discrete Gronwall non-gelification criterion (`gronwall_energia`, `criterio_nao_gelificacao`)
+  - Exact BBGKY–Buchstab factorization (`fatoracao_bbgky`, `buchstab_telescopica`)
 
 ## Verification Environment
 
