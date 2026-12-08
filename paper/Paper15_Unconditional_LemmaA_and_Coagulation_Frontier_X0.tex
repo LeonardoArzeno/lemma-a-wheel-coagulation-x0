@@ -21,31 +21,32 @@
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\Cov}{\operatorname{Cov}}
 
-\title{\textbf{Unconditional Resolution of the Primorial-Wheel Equidistribution Lemma (Lemma~A) and Exact Coagulation-Energy Formulation of the $x = 0$ Twin-Prime Frontier}}
+\title{\textbf{Unconditional Resolution of Lemma~A, Lean-4 Verification of Partial Lemma~B up to $\theta < 1/2$, and Exact Coagulation-Energy Formulation of the $x = 0$ Twin-Prime Frontier}}
 
-\author{Leonardo Arzeno\thanks{ORCID: \texttt{0009-0006-0536-4673}. All main theorems of Sections~\ref{sec:lemmaA}--\ref{sec:coag} are formally verified in Lean~4.32.0 + Mathlib~v4.32.0 with zero \texttt{sorry}, zero warnings, and standard axioms only (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}): six modules in \texttt{lema\_a/} (2{,}346 lines) for Lemma~A and \texttt{lema\_b\_coagulacao/CoagulacaoX0.lean} (708 lines) for the $x = 0$ obstructions and identities.}}
+\author{Leonardo Arzeno\thanks{ORCID: \texttt{0009-0006-0536-4673}. All main theorems are formally verified in Lean~4 with zero \texttt{sorry}, zero non-standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound} only), and zero \texttt{@[megatheorem]} assumptions: six modules in \texttt{lema\_a/} (2{,}346 lines) and \texttt{lema\_b\_coagulacao/CoagulacaoX0.lean} (708 lines) under Lean~4.32.0 + Mathlib~v4.32.0 (zero warnings), together with \texttt{lema\_b\_fraco/LemaBFraco.lean} (465 lines) and \texttt{lema\_b\_fraco/LemaBMeio.lean} (756 lines) under Lean~4.36.0 + \texttt{PaperLib}~v4.36.0 (9 modules, 4{,}275 lines total). Version~2.0 expands v1.0.1 with the Lean-verified partial Lemma~B theorems, the rough $P_4$ corollary, the $(1/2, 2/3]$ sieve-frontier cartography, and a reconciliation of Table~\ref{tab:coag}.}}
 
-\date{December 7, 2026}
+\date{December 7, 2026 (v2.0)}
 
 \begin{document}
 \maketitle
 \emergencystretch=6em
 
 \begin{abstract}
-In the primorial-wheel Haar reduction of the Twin Prime Conjecture~\cite{ArzenoHaar2026}, the existence of twin primes in $(z, z^2)$ is reduced to two explicit analytical problems on the antiperiodic cumulative parity telegraph $\varepsilon_M(x) = (-1)^{Z_M(x)}$ ($M = P(z) = \prod_{p \le z} p$, $W = z^2$): \emph{Open Lemma~A} (average $L^2$ equidistribution over starting points $x \in [0, 2M)$) and \emph{Open Lemma~B} (pointwise non-emptiness at $x = 0$). In this paper we resolve Lemma~A unconditionally and establish an exact, sign-free algebraic and coagulation-energy framework for the remaining $x = 0$ frontier, with complete Lean~4 machine verification.
+In the primorial-wheel Haar reduction of the Twin Prime Conjecture~\cite{ArzenoHaar2026}, the existence of twin primes in $(z, z^2)$ is reduced to two explicit analytical problems on the antiperiodic cumulative parity telegraph $\varepsilon_M(x) = (-1)^{Z_M(x)}$ ($M = P(z) = \prod_{p \le z} p$, $W = z^2$): \emph{Open Lemma~A} (average $L^2$ equidistribution over starting points $x \in [0, 2M)$) and \emph{Open Lemma~B} (pointwise non-emptiness at $x = 0$). In this expanded v2.0 paper we resolve Lemma~A unconditionally, formally verify partial Lemma~B at $x = 0$ up to roughness exponent $\theta < 1/2$ (including the rough $P_4$ corollary $p + 2 = P_4$), and map the exact algebraic, coagulation-energy, and analytic-sieve obstructions across the remaining gap $(1/2, 2/3] \cup (2/3, 1]$, with complete Lean~4 machine verification across 9 modules ($4{,}275$ lines).
 \begin{enumerate}
-  \item \emph{Unconditional resolution of Lemma~A (Lean~4 verified).} Using a five-step elementary proof (sub-block decomposition, second moment, exact CRT peeling, single-element coin expansion, and local zero-mean pair-correlation bounds relying solely on Chebyshev's estimates from Mathlib), we prove an explicit power-saving bound (\texttt{lema\_A\_explicito}):
+  \item \emph{Unconditional resolution of Lemma~A (Lean~4 verified).} Using a five-step elementary proof relying solely on Mathlib's Chebyshev estimates, we prove an explicit power-saving bound (\texttt{lema\_A\_explicito}):
   \[
     \frac{1}{2M}\sum_{x=0}^{2M-1} a_W(x)^2 \;\le\; W^2 \cdot \frac{142 + 8\cdot 35\,e^{138}\,(128(t+1))^{92}}{4^t}, \qquad t = \left\lfloor \frac{\lfloor \log_4 z \rfloor}{128} \right\rfloor \ge 3,
   \]
   yielding $\mathrm{RMS}_{x}(a_W) \le C\, W^{1 - 1/512}(\log W)^{46} = o(W)$ (\texttt{lema\_A\_telegrafo}) and bounding the fraction of empty length-$W$ windows on the wheel by $O(z^{-1/128}(\log z)^{92})$.
-  \item \emph{Exact obstructions separating $x = 0$ from the wheel average (Lean~4 verified).} We formally prove (a)~the CRT scale clash (\texttt{teto\_crt\_em\_x0}, \texttt{conflito\_escalas\_crt}): via Mathlib's Chebyshev bound $\theta(H) \ge H/4$ ($H \ge 160{,}000$), any $H$ with $P(H) \le z^2$ obeys $H \le 8\log z$, contradicting $H \ge c(\log z)^2$ for every $c > 0$ and all sufficiently large $z$; and (b)~the $L^1$ obstruction (\texttt{soma\_hp\_zero}, \texttt{norma\_L1\_hp\_eq\_quatro}): for every $p \ge 5$, the zero-mean local indicator factor $h_p$ on $\Z/p\Z$ has $\sum_{k \bmod p} |h_p(k)| = 4$, whereas the wheel-averaged pair factor $g_p$ in Lemma~A has $\sum_{k \bmod p} |g_p(k)| \le 8p/(p-2)^2 = O(1/p)$.
-  \item \emph{Exact $x = 0$ contraction and Smoluchowski coagulation-energy identities (Lean~4 verified).} Removing the $\pm 1$ parity involution, we formalize: (a)~the exact prime-by-prime telegraph contraction $\overline{\chi\varepsilon} = (1 - 2\rho)\bar{\varepsilon} + \Cov(\chi,\varepsilon)$; (b)~arithmetic kill isolation ($q \ge 5$ prime, $1 \le n_1 < n_2$, $6 \mid n_i$, $q \mid n_i^2 - 1 \implies n_2 - n_1 \ge q - 2$); (c)~the exact discrete Smoluchowski increment $E(g') - E(g) = 2\sum_{(a,c)\in K} ac$ for the gap energy $E = \sum g_i^2$; (d)~the Cauchy--Schwarz and discrete Gronwall non-gelification criterion $\sum_{j < k} \eta_j < \log(L^2/(2E_0)) \implies |S_k| \ge 1$; and (e)~the exact BBGKY--Buchstab factorization, which shows that under pure BBGKY closure ($\beta(q) = 1$) the $x = 0$ frontier needs two inputs: a lower bound for $|S(z^{2/3})|$, and an upper bound that beats the parity factor~$2$ on the disjoint kill sum $\sum |K(q)|$.
-  \item \emph{Computational certification up to $W = 4 \times 10^{18}$.} By monotonicity across the $47{,}028$ consecutive intervals of the exact $\pi_2$ tables of Oliveira e Silva~\cite{TOS}, we certify that $\pi_2(z^2) - \pi_2(z) > 0$, i.e.\ that $(z, z^2)$ contains a twin-prime pair (Lemma~B), for every integer $4 \le z \le 2 \times 10^9$, and report direct coagulation diagnostics at $z = 300, 1000$ ($\overline{\beta}_{\mathrm{tail}} = 0.9801, 0.9921$).
+  \item \emph{Exact obstructions separating $x = 0$ from the wheel average (Lean~4 verified).} We prove (a)~the CRT scale clash (\texttt{teto\_crt\_em\_x0}, \texttt{conflito\_escalas\_crt}): via $\theta(H) \ge H/4$ ($H \ge 160{,}000$), $P(H) \le z^2$ forces $H \le 8\log z$, contradicting $H \ge c(\log z)^2$ for every $c > 0$ and large $z$; and (b)~the $L^1$ obstruction (\texttt{soma\_hp\_zero}, \texttt{norma\_L1\_hp\_eq\_quatro}): for every $p \ge 5$, the zero-mean local indicator factor $h_p$ on $\Z/p\Z$ has $\sum_{k \bmod p} |h_p(k)| = 4$, whereas the wheel-averaged pair factor $g_p$ in Lemma~A has $\sum_{k \bmod p} |g_p(k)| \le 8p/(p-2)^2 = O(1/p)$.
+  \item \emph{Exact $x = 0$ contraction and Smoluchowski coagulation-energy identities (Lean~4 verified).} Removing the $\pm 1$ parity involution, we formalize: (a)~the prime-by-prime telegraph contraction $\overline{\chi\varepsilon} = (1 - 2\rho)\bar{\varepsilon} + \Cov(\chi,\varepsilon)$; (b)~arithmetic kill isolation ($q \ge 5$ prime, $6 \mid n_i$, $q \mid n_i^2 - 1 \implies n_2 - n_1 \ge q - 2$); (c)~the discrete Smoluchowski increment $E(g') - E(g) = 2\sum_{(a,c)\in K} ac$ for $E = \sum g_i^2$; (d)~the Cauchy--Schwarz and discrete Gronwall non-gelification criterion $\sum_{j < k} \eta_j < \log(L^2/(2E_0)) \implies |S_k| \ge 1$; and (e)~the exact BBGKY--Buchstab factorization, isolating the tail $q \in (z^{2/3}, z]$.
+  \item \emph{Unconditional partial Lemma~B up to $\theta < 1/2$, rough $P_4$ corollary, and the $(1/2, 2/3]$ barrier (Lean~4 + \texttt{PaperLib} verified).} Let $S(y) := \{n \in (z, z^2) : \gcd(n^2 - 1, P(y)) = 1\}$. First, a two-dimensional $\beta$-sieve on $36m^2 - 1$ proves $S(z^c) \neq \emptyset$ for an effective constant $c > 0$ (\texttt{LemaBFraco.lema\_B\_fraco}). Second, switching to the asymmetric linear sieve of Rosser--Iwaniec on $\{p + 2 : p \le z^2/4\}$ fed by Bombieri--Vinogradov yields, for every $\theta \in (0, 1/2)$ and all $z \ge z_0(\theta)$, an integer $n \in S(z^\theta)$ with $6 \mid n$ and $n - 1$ prime (\texttt{LemaBMeio.lema\_B\_meio}), strictly surpassing the optimal two-dimensional sieving limit $2/\beta_2 \approx 0.4688$ of Diamond--Halberstam--Richert (while inheriting Siegel-theorem ineffectiveness in $z_0(\theta)$). As a formal corollary (\texttt{LemaBMeio.lema\_B\_P4}), for every $\theta \in (2/5, 1/2)$ and all large $z$, $(z, z^2)$ contains a prime $p$ with $6 \mid p + 1$, $P^-(p + 2) > z^\theta$, and $\Omega(p + 2) \le 4$ ($p + 2 = P_4$). Quantifying the remaining $(1/2, 2/3]$ gap, we compare Bombieri--Vinogradov ($1/2$), BFI ($4/7$), Maynard ($7/12$), and Lichtman's variable level in $(7/12, 66/107)$, and show numerically that one-step Buchstab iteration with Chen--Iwaniec switching falls far short of $\theta = 2/3$ at every currently known level of distribution.
+  \item \emph{Computational certification up to $W = 4 \times 10^{18}$ and reconciled coagulation diagnostics.} Monotonicity across $47{,}028$ consecutive intervals of Oliveira e Silva's exact $\pi_2$ tables~\cite{TOS} certifies full Lemma~B for every integer $4 \le z \le 2 \times 10^9$. Direct $x = 0$ coagulation diagnostics at $z = 300, 1000$ reconcile the BBGKY independence ratio $\mathrm{mean}_K(ac)/\bar{g}^2 = 0.9801, 0.9921$ with the exact Theorem~\ref{thm:bbgky} multiplier $\overline{\beta}_{\mathrm{eff}} = 1.1971, 1.1467$ (reflecting sub-exponential gap variance $E/(|S|\bar{g}^2) < 2$), alongside exact tail sums and Gronwall thresholds.
 \end{enumerate}
 \end{abstract}
 
-\noindent\textbf{Keywords:} Twin Prime Conjecture, primorial wheel, equidistribution, Chinese Remainder Theorem, Smoluchowski coagulation, Buchstab identity, Lean~4 formalization.
+\noindent\textbf{Keywords:} Twin Prime Conjecture, primorial wheel, equidistribution, Chinese Remainder Theorem, Rosser--Iwaniec linear sieve, Bombieri--Vinogradov theorem, Smoluchowski coagulation, Buchstab identity, Lean~4 formalization.
 
 \noindent\textbf{MSC 2020:} 11N05, 11N36, 11A41, 68V20.
 
@@ -55,9 +56,10 @@ In the primorial-wheel Haar reduction of the Twin Prime Conjecture~\cite{ArzenoH
 
 In~\cite{ArzenoHaar2026}, we established a formally verified Haar-wavelet reduction of the Twin Prime Conjecture on the finite primorial wheel $\Z/2M\Z$, where $M = P(z) = \prod_{p \le z} p$ and $W = z^2$. Let
 \[
-  S_M \;:=\; \{n \in \Z : \gcd(n^2 - 1, M) = 1\}
+  S_M \;:=\; \{n \in \Z : \gcd(n^2 - 1, M) = 1\}, \qquad
+  S(y) \;:=\; \{n \in (z, z^2) \cap \N : \gcd(n^2 - 1, P(y)) = 1\}
 \]
-be the set of wheel survivors. Because $n \in (z, z^2)$ satisfies $\gcd(n^2 - 1, P(z)) = 1$ if and only if $n - 1$ and $n + 1$ are both primes greater than $z$ (the bound $> z$ matters only at $n = z + 1$: for $z = 5$, $n = 6$ is not a survivor although $5$ and $7$ are prime), the non-emptiness of $S_M \cap (z, z^2)$ is equivalent to the existence of a twin-prime pair in $(z, z^2)$. Define the cumulative survivor count $Z_M(y) := \#(S_M \cap [0, y))$, the antiperiodic parity telegraph $\varepsilon_M(y) := (-1)^{Z_M(y)}$ (which satisfies $\varepsilon_M(y + M) = -\varepsilon_M(y)$ for all $z \ge 3$), and the length-$W$ window sum
+denote the wheel survivors and the $y$-rough survivors inside the quadratic window $(z, z^2)$. Because $n \in (z, z^2)$ satisfies $\gcd(n^2 - 1, P(z)) = 1$ if and only if $n - 1$ and $n + 1$ are both primes greater than $z$ (the bound $> z$ matters only at $n = z + 1$: for $z = 5$, $n = 6$ is not a survivor although $5$ and $7$ are prime), the non-emptiness of $S(z) = S_M \cap (z, z^2)$ is equivalent to the existence of a twin-prime pair in $(z, z^2)$. Define the cumulative survivor count $Z_M(y) := \#(S_M \cap [0, y))$, the antiperiodic parity telegraph $\varepsilon_M(y) := (-1)^{Z_M(y)}$ (which satisfies $\varepsilon_M(y + M) = -\varepsilon_M(y)$ for all $z \ge 3$), and the length-$W$ window sum
 \[
   a_W(x) \;:=\; \sum_{j=0}^{W-1} (-1)^{Z_M(x + j)}, \qquad x \in \{0, 1, \dots, 2M - 1\}.
 \]
@@ -66,12 +68,12 @@ Whenever $S_M \cap [x, x + W) = \emptyset$, the telegraph stays constant across 
 In~\cite{ArzenoHaar2026}, two open problems were isolated:
 \begin{itemize}
   \item \textbf{Open Lemma~A (Wheel-average equidistribution):} $\mathrm{RMS}_{x \in [0, 2M)}(a_W) = o(W)$ as $z \to \infty$.
-  \item \textbf{Open Lemma~B (Pointwise $x = 0$ non-emptiness):} $S_M \cap (z, z^2) \neq \emptyset$ for all sufficiently large $z$.
+  \item \textbf{Open Lemma~B (Pointwise $x = 0$ non-emptiness):} $S(z) \neq \emptyset$ for all sufficiently large $z$.
 \end{itemize}
 
-This paper has two objectives. First, in Section~\ref{sec:lemmaA}, we present the \textbf{unconditional, Lean-4-verified proof of Lemma~A} with an explicit power-saving rate $W^{1 - 1/512}(\log W)^{46}$, closing the first open problem of~\cite{ArzenoHaar2026} completely. Second, in Sections~\ref{sec:obstructions}--\ref{sec:cert}, we analyze the remaining single-point frontier at $x = 0$: we isolate the exact scale and $L^1$ obstructions preventing direct transfer of the wheel-average proof to $x = 0$, develop and formalize in Lean~4 a sign-free Smoluchowski gap-coagulation energy formulation (with Cauchy--Schwarz, discrete Gronwall non-gelification, and exact BBGKY--Buchstab reduction), and rigorously certify Lemma~B for every integer $4 \le z \le 2 \times 10^9$ ($W \le 4 \times 10^{18}$).
+This expanded v2.0 paper has three objectives. First, in Section~\ref{sec:lemmaA}, we present the \textbf{unconditional, Lean-4-verified proof of Lemma~A} with an explicit power-saving rate $W^{1 - 1/512}(\log W)^{46}$, closing the first open problem of~\cite{ArzenoHaar2026} completely. Second, in Sections~\ref{sec:obstructions}--\ref{sec:coag}, we isolate the exact scale and $L^1$ obstructions preventing direct transfer of the wheel-average proof to $x = 0$ and formalize in Lean~4 a sign-free Smoluchowski gap-coagulation energy formulation (with Cauchy--Schwarz, discrete Gronwall non-gelification, and exact BBGKY--Buchstab reduction). Third, in Section~\ref{sec:lemmaB} (new in v2.0), we formally verify \textbf{unconditional partial Lemma~B} at $x = 0$ — proving $S(z^c) \neq \emptyset$ effectively via a two-dimensional $\beta$-sieve and $S(z^\theta) \neq \emptyset$ (with $n - 1$ prime) for every $\theta < 1/2$ via the Rosser--Iwaniec linear sieve and Bombieri--Vinogradov, along with the rough $P_4$ corollary $p + 2 = P_4$ — and map quantitatively why the remaining gap $(1/2, 2/3]$ resists one-step Buchstab/Chen switching at every currently known level of distribution. Section~\ref{sec:cert} certifies full Lemma~B for every integer $4 \le z \le 2 \times 10^9$ ($W \le 4 \times 10^{18}$) and reconciles the Table~\ref{tab:coag} diagnostics from v1.0.1.
 
-All Lean~4 proofs compile from scratch under Lean~4.32.0 + Mathlib~v4.32.0 with exit code~$0$, zero warnings, zero \texttt{sorry}, and only the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+All Lean~4 proofs compile from scratch with exit code~$0$, zero \texttt{sorry}, zero \texttt{@[megatheorem]} axioms, and only the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}): \texttt{lema\_a/} and \texttt{CoagulacaoX0.lean} under Lean~4.32.0 + Mathlib~v4.32.0 (zero warnings), and \texttt{LemaBFraco.lean} and \texttt{LemaBMeio.lean} under Lean~4.36.0 + \texttt{PaperLib}~v4.36.0 (with only benign deprecation hints on \texttt{haveI}/\texttt{if\_pos}/\texttt{if\_neg}).
 
 %======================================================================
 \section{Unconditional Proof of Lemma~A (Lean~4 Verified)}\label{sec:lemmaA}
@@ -154,27 +156,32 @@ The formal proof spans six modules in \texttt{lema\_a/} ($2{,}346$ lines total, 
 
 \begin{table}[h]
 \centering
-\caption{Formal verification summary of the Lean~4 modules (Lean~4.32.0 + Mathlib~v4.32.0, zero \texttt{sorry}, zero warnings, standard axioms only).}
+\caption{Formal verification summary of the nine Lean~4 modules (4{,}275 lines total; zero \texttt{sorry}, zero \texttt{@[megatheorem]} axioms, standard axioms only: \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).}
 \label{tab:lean}
-\footnotesize
-\begin{tabular}{@{}llrl@{}}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrl@{}}
 \toprule
-Module & Path & Lines & Main Theorems \\
+Module & Path & Lines & Lean & Main Theorems \\
 \midrule
-\texttt{LemaARoda} & \texttt{lema\_a/LemaARoda.lean} & 226 & \texttt{passo1}, \texttt{passo2} \\
-\texttt{LemaACRT} & \texttt{lema\_a/LemaACRT.lean} & 282 & \texttt{passo3} \\
-\texttt{LemaAMoeda} & \texttt{lema\_a/LemaAMoeda.lean} & 392 & \texttt{abs\_G\_le}, \texttt{passo4} \\
-\texttt{LemaAVariancia} & \texttt{lema\_a/LemaAVariancia.lean} & 537 & \texttt{soma\_S\_inicial}, \texttt{passo5} \\
-\texttt{LemaAPrimos} & \texttt{lema\_a/LemaAPrimos.lean} & 388 & \texttt{guloso}, \texttt{Bfat\_le} \\
-\texttt{LemaA} & \texttt{lema\_a/LemaA.lean} & 521 & \texttt{lema\_A\_explicito}, \texttt{lema\_A\_telegrafo} \\
+\texttt{LemaARoda} & \texttt{lema\_a/LemaARoda.lean} & 226 & 4.32.0 & \texttt{passo1}, \texttt{passo2} \\
+\texttt{LemaACRT} & \texttt{lema\_a/LemaACRT.lean} & 282 & 4.32.0 & \texttt{passo3} \\
+\texttt{LemaAMoeda} & \texttt{lema\_a/LemaAMoeda.lean} & 392 & 4.32.0 & \texttt{abs\_G\_le}, \texttt{passo4} \\
+\texttt{LemaAVariancia} & \texttt{lema\_a/LemaAVariancia.lean} & 537 & 4.32.0 & \texttt{soma\_S\_inicial}, \texttt{passo5} \\
+\texttt{LemaAPrimos} & \texttt{lema\_a/LemaAPrimos.lean} & 388 & 4.32.0 & \texttt{guloso}, \texttt{Bfat\_le} \\
+\texttt{LemaA} & \texttt{lema\_a/LemaA.lean} & 521 & 4.32.0 & \texttt{lema\_A\_explicito}, \texttt{lema\_A\_telegrafo} \\
 \midrule
-\texttt{CoagulacaoX0} & \texttt{lema\_b\_coagulacao/CoagulacaoX0.lean} & 708 & All theorems of Sections~\ref{sec:obstructions}--\ref{sec:coag} \\
+\texttt{CoagulacaoX0} & \texttt{lema\_b\_coagulacao/CoagulacaoX0.lean} & 708 & 4.32.0 & All theorems of Sections~\ref{sec:obstructions}--\ref{sec:coag} \\
+\midrule
+\texttt{LemaBFraco} & \texttt{lema\_b\_fraco/LemaBFraco.lean} & 465 & 4.36.0* & \texttt{lema\_B\_fraco} (effective) \\
+\texttt{LemaBMeio} & \texttt{lema\_b\_fraco/LemaBMeio.lean} & 756 & 4.36.0* & \texttt{lema\_B\_meio}, \texttt{lema\_B\_P4} (ineffective) \\
 \bottomrule
+\multicolumn{5}{@{}l@{}}{\scriptsize *Compiled against \texttt{PaperLib}~\texttt{v4.36.0} (commit \texttt{73c76b4}) and Mathlib~\texttt{v4.36.0} (commit \texttt{fc4f59e}).}
 \end{tabular}
 \end{table}
 
 %======================================================================
-\section{Exact Obstructions at the $x = 0$ Frontier}\label{sec:obstructions}
+\section{Exact Obstructions at the \texorpdfstring{$x = 0$}{x = 0} Frontier}\label{sec:obstructions}
 %======================================================================
 
 Corollary~\ref{cor:lemmaA} resolves Open Lemma~A and proves that empty length-$W$ windows are polynomially rare ($O(z^{-1/128}(\log z)^{92})$) on $\Z/2M\Z$. However, the single starting point $x = 0$ has Haar measure $1/(2M) \approx e^{-z} \ll z^{-1/128}$, so Markov's inequality on Lemma~A cannot exclude $x = 0$. Two sharp structural obstructions explain why the proof techniques of Section~\ref{sec:lemmaA} do not transfer directly to the fixed interval $(z, z^2)$:
@@ -192,7 +199,7 @@ Let $P(H) := \prod_{p \le H,\, p\text{ prime}} p$.
 
 Likewise, the greedy set $Q_s \subset (A, z]$ in Step~4 has $\prod_{q \in Q_s} q \gg \exp(z^{1/32}) \gg z^2$, so neither $M_0$ nor $Q$ fits inside $(z, z^2)$.
 
-\subsection{The $L^1$ Norm Obstruction at $x = 0$ (Lean~4 Verified)}
+\subsection{The \texorpdfstring{$L^1$}{L1} Norm Obstruction at \texorpdfstring{$x = 0$}{x = 0} (Lean~4 Verified)}
 In Step~5 (\texttt{LemaAVariancia.lean}), the incomplete sum bound~\eqref{eq:soma_S} works for \emph{any} $L$ (even $L \ll M_0$) because the local pair factor $g_p$ satisfies $\sigma_p = \sum_{k \bmod p}|g_p(k)| \le \frac{8p}{(p-2)^2} = O(1/p)$, keeping $\prod_{p \le z}(1 + \sigma_p) = (\log z)^{O(1)}$.
 
 If one attempts the identical incomplete-sum factorization directly on the unaveraged survivor indicator $\mathbf{1}_{S_M}(n) = \mathbf{1}_{6 \mid n}\prod_{5 \le p \le z}\left(1 - \frac{2}{p}\right)(1 + h_p(n))$ at $x = 0$ (the primes $2$ and $3$ contribute the factor $\mathbf{1}_{6 \mid n}$, cf.\ \texttt{coprimo6\_iff\_dvd6}), where
@@ -213,7 +220,7 @@ For every integer $p \ge 5$,
 Consequently, applying the period-bounding trick of \texttt{LemaAVariancia.lean} to $\mathbf{1}_{S_M}(n)$ at $x = 0$ produces the error $\prod_{5 \le p \le z}(1 + 4) = 5^{\pi(z) - 2}$, reproducing Legendre's classical exponential inclusion--exclusion barrier. Averaging over $y \bmod p$ in $g_p(d)$ is precisely what collapses the $O(1)$ spike at $k \equiv \pm 1 \pmod p$ down to $O(1/p)$.
 
 %======================================================================
-\section{Exact Algebraic and Coagulation-Energy Formulation at $x = 0$}\label{sec:coag}
+\section{Exact Algebraic and Coagulation-Energy Formulation at \texorpdfstring{$x = 0$}{x = 0}}\label{sec:coag}
 %======================================================================
 
 All theorems in this section are formally verified in \texttt{lema\_b\_coagulacao/CoagulacaoX0.lean} (zero \texttt{sorry}, standard axioms only).
@@ -277,7 +284,7 @@ For any list of gaps $g$ with sum $L = \sum g_i$ and length $m = |S| + 1$:
 \end{theorem}
 
 \subsection{Exact BBGKY--Buchstab Reduction}
-The non-gelification threshold~\eqref{eq:nongel} is $\approx 2\log z$. The Mertens heuristic $|S(q)| \asymp L/(\log q)^2$ suggests that $\sum_{y_0 < q \le z} \eta(q) = O(\log\log z)$. This bound is not proved here; a proof would give Lemma~B for all large $z$ through Theorem~\ref{thm:gronwall}. In the tail $q \in (z^{2/3}, z]$ the sum is measured as $\approx 0.92$ at $z = 300$ and $\approx 0.98$ at $z = 1000$ (Table~\ref{tab:coag}). The next exact identity shows what such a proof has to control, and why geometric independence of gaps alone does not bypass the parity barrier:
+The non-gelification threshold~\eqref{eq:nongel} has leading asymptotic $2\log z$ (more precisely, $\log((L+1)^2/(2E(3))) = 8.92$ at $z = 300$ and $11.33$ at $z = 1000$, with tail budget $\log((L+1)^2/(2E(z^{2/3}))) = 6.64$ and $8.67$; see Table~\ref{tab:coag}). The Mertens heuristic $|S(q)| \asymp L/(\log q)^2$ suggests that $\sum_{y_0 < q \le z} \eta(q) = O(\log\log z)$. This bound is not proved here; a proof would give Lemma~B for all large $z$ through Theorem~\ref{thm:gronwall}. In the tail $q \in (z^{2/3}, z]$, the exact logarithmic increment $\sum_{z^{2/3} < q \le z} \ln(1 + \eta_q) = \ln(E(z)/E(z^{2/3}))$ is $0.9196$ at $z = 300$ and $0.9800$ at $z = 1000$ (with literal sum $\sum \eta_q = 0.9333$ and $0.9857$). The next exact identity shows what such a proof has to control, and why geometric independence of gaps alone does not bypass the parity barrier:
 
 \begin{theorem}[BBGKY Factorization and Buchstab Telescoping; \texttt{CoagulacaoX0.\allowbreak{}fatoracao\_bbgky}, \texttt{buchstab\_telescopica}]\label{thm:bbgky}
 For an isolated kill set $K$ ($|K| > 0$, $|S| > 0$, $E > 0$),
@@ -294,10 +301,134 @@ Moreover, for any decreasing chain $S_0 \supseteq S_1 \supseteq \dots \supseteq 
 Even under exact BBGKY closure (second factor equal to~$1$), controlling $\sum \eta(q)$ still requires bounding $\sum |K(q)|/|S(q^-)|$, i.e.\ proving $\sum_{y_0 < q \le z} |K(q)| < |S(y_0)|$ in Buchstab's identity. For $q \in (z^{2/3}, z]$, every element of $K(q)$ has the explicit bilinear form $n = r q \pm 1$ with $r \ge q$ prime and $r q \pm 2$ having no prime factor $< q$. With $y_0 = z^{2/3}$, Buchstab's identity $|S(z)| = |S(z^{2/3})| - \sum_{z^{2/3} < q \le z} |K(q)|$ therefore splits the $x = 0$ frontier into two inputs: (i)~a lower bound for $|S(z^{2/3})|$, and (ii)~an upper bound for this explicit bilinear kill sum that beats the factor~$2$ of Selberg's upper bound.
 
 %======================================================================
-\section{Computational Certification up to $W = 4 \times 10^{18}$ and Coagulation Diagnostics}\label{sec:cert}
+\section{Unconditional Partial Lemma~B up to \texorpdfstring{$\theta < 1/2$}{theta < 1/2} and the \texorpdfstring{$(1/2, 2/3]$}{(1/2, 2/3]} Sieve Frontier}\label{sec:lemmaB}
 %======================================================================
 
-\subsection{Rigorous Certification of Lemma~B for $4 \le z \le 2 \times 10^9$}
+Before tackling the coagulation tail $q \in (z^{2/3}, z]$, the natural question is how far up the roughness scale $y = z^\theta$ ($0 < \theta \le 1$) one can prove $S(z^\theta) \neq \emptyset$ unconditionally and with complete machine verification in Lean~4. In this section we establish two formally verified lower-bound theorems at $x = 0$ (built against Lean~4.36.0 and \texttt{PaperLib}~v4.36.0~\cite{PaperLib}, with zero \texttt{sorry}, zero \texttt{@[megatheorem]} axioms, and standard axioms only), derive the formal rough $P_4$ corollary, audit their effectiveness at the source level, and map quantitatively why the remaining interval $(1/2, 2/3]$ resists one-step Buchstab/Chen switching at every currently known level of distribution.
+
+\subsection{Effective Two-Dimensional \texorpdfstring{$\beta$}{beta}-Sieve Lower Bound (\texttt{LemaBFraco.lean})}\label{sec:lemmaB_weak}
+
+Restricting to $n = 6m \in (z, z^2)$ automatically eliminates the primes $2$ and $3$ (Theorem~\ref{thm:isolation}). The remaining condition $\gcd(36m^2 - 1, P(y)) = 1$ defines a sieve problem of dimension $\kappa = 2$ on the sequence $\mathcal{A} = \{36m^2 - 1 : 0 \le m < \lfloor z^2/6 \rfloor\}$, where each prime $p \ge 5$ excludes exactly $\rho(p) = 2$ residue classes $m \equiv \pm 6^{-1} \pmod p$ (\texttt{LemaBFraco.rho\_prime}), extended multiplicatively to squarefree moduli $d$ by CRT (\texttt{rho\_mul}), with fiberwise remainder $|A_d - (\rho(d)/d)N| \le \rho(d) \le d$ (\texttt{contagem}). Feeding this into the fundamental lemma of the $\beta$-sieve (\texttt{PaperLib}'s \texttt{AdmissibleBetaSieve} with $\kappa = 2$ and $\beta = 8$) and removing the small indices $m \le \lfloor z/6 \rfloor$ by pigeonhole yields:
+
+\begin{theorem}[Effective Partial Lemma~B; \texttt{LemaBFraco.lema\_B\_fraco}]\label{thm:lemmaB_weak}
+There exist effective constants $c > 0$ and $z_0 \in \R$ such that for every real $z \ge z_0$, there exists $n \in \N$ with $z < n < z^2$, $6 \mid n$, and
+\[
+  \forall p \in \N,\quad p\text{ prime},\; p \le z^c \;\implies\; p \nmid (n^2 - 1).
+\]
+Equivalently, $S(z^c) \neq \emptyset$ for all $z \ge z_0$.
+\end{theorem}
+
+The fundamental lemma used in \texttt{LemaBFraco.lean} yields a small explicit exponent (via $c = 1/(2u)$ with $u \approx 489$ for the $\kappa = 2$, $\beta = 8$ error constant of \texttt{AdmissibleBetaSieve}). Even with optimal two-dimensional sieve weights at level $D = z^{2 - \varepsilon}$, however, a pure $\kappa = 2$ sieve cannot reach $\theta = 1/2$: solving the exact differential-delay boundary problems for $\kappa = 2$ (reproduced in \texttt{verifica\_fronteira\_v2.py}, residual $< 10^{-11}$) gives the classical sieving limits
+\begin{itemize}
+  \item Iwaniec's pure $\beta$-sieve~\cite{Iwaniec1980}: $\beta_2^{\mathrm{Iw}} = \rho_2 + 1 = 4.833987\dots$ (where $\rho_2 \approx 3.8340$ is the largest real root of $q_2(s) = s^3 - 6s^2 + 9s - 8/3$), giving $2/\beta_2^{\mathrm{Iw}} \approx 0.4137$;
+  \item Ankeny--Onishi / Selberg $\Lambda^2$-sieve~\cite{HalberstamRichert1974}: $\nu_2 = 4.4219\dots$, giving $2/\nu_2 \approx 0.4523$;
+  \item Diamond--Halberstam--Richert (DHR) combinatorial sieve~\cite{DHR1988}: $\beta_2 = 4.266450\dots$ ($\alpha_2 = 5.357725\dots$), giving $2/\beta_2 \approx 0.4688 < 1/2$.
+\end{itemize}
+
+\subsection{Asymmetric Linear Sieve + Bombieri--Vinogradov up to \texorpdfstring{$\theta < 1/2$}{theta < 1/2} (\texttt{LemaBMeio.lean})}\label{sec:lemmaB_half}
+
+To surpass the optimal two-dimensional ceiling $2/\beta_2 \approx 0.4688$ and reach every $\theta < 1/2$, we break the symmetry between $n - 1$ and $n + 1$: we force $n - 1 = p$ to be prime (weighted by von Mangoldt's function $\Lambda(m)$ on $m \le x := z^2 / 4$) and apply the \emph{one-dimensional} Rosser--Iwaniec linear sieve~\cite{Iwaniec1980} to the shifted sequence $\{m + 2 : 1 \le m \le \lfloor x \rfloor\}$ with multiplicative density $g(q) = 1/(q - 1)$ on odd primes $3 \le q < z^\theta$.
+
+The Lean~4 formalization in \texttt{LemaBMeio.lean} (756 lines) establishes five verified ingredients:
+\begin{enumerate}
+  \item \emph{Rosser--Iwaniec linear density (\texttt{LemaBMeio.densidade}):} using the local identity $(1 - \frac{1}{q-1})(1 + \frac{1}{q} + \frac{6}{q^2}) \ge 1$ ($q \ge 3$, \texttt{cota\_local}) and Chebyshev--Mertens bounds, $g(q) = 1/(q-1)$ satisfies \texttt{Nat.IsRosserIwaniecDensity} on $P = \prod_{3 \le q < z^\theta} q$ with the absolute constant $L_0 = 44\,e^{44/\log 2}$ uniformly in $2 \le w \le z$.
+  \item \emph{Exact congruence reindexing (\texttt{reindexa}, \texttt{cong\_iff}, \texttt{soma\_d\_eq\_psi}):} for every $d \mid P$,
+  \[
+    \sum_{\substack{n \in [3, \lfloor x \rfloor + 2] \\ d \mid n}} \Lambda(n - 2)
+    \;=\; \sum_{\substack{1 \le m \le \lfloor x \rfloor \\ m \equiv -2 \pmod d}} \Lambda(m)
+    \;=\; \psi(x; d, -2).
+  \]
+  \item \emph{Bombieri--Vinogradov remainder control:} since $2 \nmid P$, every $d \mid P$ is odd and satisfies $\gcd(-2, d) = 1$. Setting $a := (1 + 2\theta)/2$, $\delta := (1 - 2\theta)/2 > 0$, and $D := z^a$, we have $D \le \sqrt{x}/(\log x)^B$ for large $z$, so \texttt{PaperLib}'s \texttt{exists\_bombieri\_vinogradov\_psiIntMod} bounds the sieve remainder by $C_2 x / (\log z)^2$. Because $s := \log D / \log(z^\theta) = \frac{1 + 2\theta}{2\theta} > 2$ whenever $\theta < 1/2$, the linear-sieve lower function $f_1(s)$ is strictly positive, yielding a sifted lower bound $\ge \frac{k x}{2 \log z}$ ($k > 0$).
+  \item \emph{Prime-power and small-$m$ exclusion:} any surviving $m \le \lfloor z \rfloor$ or non-prime power $m \le \lfloor x \rfloor$ contributes at most $\psi(z) + (\psi(x) - \theta(x)) \le 7z + 2z\log z = o(z^2/\log z)$, forcing a prime $p \in (z, z^2/4]$ with $p + 2 < z^2$, $3 \nmid p + 2$, and no prime factor $q < z^\theta$ of $p + 2$ (\texttt{lema\_B\_meio\_estrito}).
+  \item \emph{Closed-endpoint upgrade and rough $P_4$ bound:} passing to $\theta' = (\theta + 1/2)/2 > \theta$ converts $< z^{\theta'}$ into $\le z^\theta$ (and $z^\theta < q$), while $n = p + 1$ satisfies $6 \mid n$ because $p > 4$ is prime and $3 \nmid p + 2$.
+\end{enumerate}
+
+\begin{theorem}[Partial Lemma~B up to $\theta < 1/2$; \texttt{LemaBMeio.lema\_B\_meio}]\label{thm:lemmaB_half}
+For every $\theta \in (0, 1/2)$ there exists $z_0 = z_0(\theta) \in \R$ such that for all $z \ge z_0$, there exists $n \in \N$ with $z < n < z^2$, $6 \mid n$, $n - 1$ prime, and
+\[
+  \forall q \in \N,\quad q\text{ prime},\; q \le z^\theta \;\implies\; q \nmid (n^2 - 1).
+\]
+Equivalently, $S(z^\theta)$ contains an element $n$ with $n - 1$ prime for all $z \ge z_0(\theta)$.
+\end{theorem}
+
+\begin{corollary}[Formal Rough $P_4$ Approximation in $(z, z^2)$; \texttt{LemaBMeio.lema\_B\_P4}]\label{cor:lemmaB_P4}
+For every $\theta \in (2/5, 1/2)$ there exists $z_0 = z_0(\theta) \in \R$ such that for all $z \ge z_0$, there exists a prime $p \in \N$ with $z < p$, $p + 2 < z^2$, $6 \mid p + 1$, every prime factor $q \mid (p + 2)$ satisfying $q > z^\theta$, and
+\[
+  \Omega(p + 2) \;=\; \operatorname{length}\big((p + 2).\text{\texttt{primeFactorsList}}\big) \;\le\; 4
+  \qquad (\text{i.e., } p + 2 = P_4).
+\]
+\end{corollary}
+
+\begin{proof}
+If $p + 2$ had $L \ge 5$ prime factors (counted with multiplicity), each strictly exceeding $z^\theta$, then $z^{5\theta} = (z^\theta)^5 \le (z^\theta)^L \le p + 2 < z^2$, contradicting $5\theta > 2$ for $z \ge 4 > 1$.
+\end{proof}
+
+\subsection{Effectiveness Audit and Literature Context}\label{sec:effectiveness}
+
+A source-level audit of the \texttt{PaperLib} dependency chain reveals an exact distinction between Theorems~\ref{thm:lemmaB_weak} and~\ref{thm:lemmaB_half}:
+\begin{itemize}
+  \item \texttt{LemaBFraco.lema\_B\_fraco} depends only on \texttt{FundamentalLemma} / \texttt{AdmissibleBetaSieve} and elementary Mertens bounds; its constants $c, z_0$ are \textbf{mathematically effective}.
+  \item \texttt{LemaBMeio.lema\_B\_meio} and \texttt{lema\_B\_P4} invoke \texttt{FullBombieriVinogradov.lean}, which calls \texttt{exists\_psiTwist\_exp\_bound} in \texttt{PaperLib/\allowbreak{}Dynamics/\allowbreak{}NilfactorGowers/\allowbreak{}SiegelWalfisz.lean}, which in turn invokes \texttt{exists\_LFunction\_zeroFree\_region\_siegel} in \texttt{SiegelTheorem.lean} (Estermann's elementary proof of Siegel's theorem). Consequently, the threshold $z_0(\theta)$ in Theorem~\ref{thm:lemmaB_half} and Corollary~\ref{cor:lemmaB_P4} is \textbf{genuinely ineffective}.
+\end{itemize}
+
+\begin{remark}[Classical position and Lean formalization landscape]
+Analytically, Corollary~\ref{cor:lemmaB_P4} sits at the 1965 Bombieri--Vinogradov + pure Rosser--Iwaniec linear-sieve level ($p + 2 = P_4$ with $P^-(p+2) > p^{1/4-\varepsilon}$): one step below $p + 2 = P_3$ (obtained by adding Richert's logarithmic weight at the same level $\lambda = 1/2$) and two steps below Chen's theorem~\cite{Chen1973} ($p + 2 = P_2$). It is \emph{not} a weak form of the Twin Prime Conjecture ($P_1$). In Lean~4, independent repositories targeting Chen's theorem exist (e.g.\ \texttt{subfish-zhou/goldbach-lean} for Goldbach $1+2$ and \texttt{lixiang90/chen\_theorem} for Chen 1973); meanwhile, a direct survey of \texttt{google-deepmind/formal-papers-*} and \texttt{PaperLib} confirms that neither Chen's switching, nor BFI~\cite{BFI1986}, Maynard~\cite{Maynard2020}, Lichtman~\cite{Lichtman2023}, nor Diamond--Halberstam--Richert~\cite{DHR1988} is currently formalized there. Thus \texttt{LemaBMeio.lean} reaches the exact maximum exponent ($\theta < 1/2$) accessible from \texttt{PaperLib}'s current unconditional Bombieri--Vinogradov + linear-sieve infrastructure.
+\end{remark}
+
+\subsection{Quantitative Cartography of the Remaining \texorpdfstring{$(1/2, 2/3]$}{(1/2, 2/3]} Gap}\label{sec:gap_cartography}
+
+With $x = z^2 / 4$ and $y = z^\theta = x^{\theta/2}$, the linear-sieve condition $s = \log D / \log y = \frac{\lambda}{\theta/2} > 2$ (for a level of distribution $D = x^{\lambda - \varepsilon}$) gives the direct translation
+\[
+  \theta \;<\; \lambda.
+\]
+Closing the gap from our Lean-verified $\theta < 1/2$ to the coagulation tail threshold $\theta = 2/3$ ($y = x^{1/3}$) is therefore equivalent to reaching $\lambda > 2/3$ in the linear sieve or compensating the deficit by Buchstab iteration and bilinear switching. Evaluating the exact analytic literature yields three sharp findings:
+
+\begin{enumerate}
+  \item \emph{Well-factorable linear-sieve levels beyond $1/2$ (BFI and Maynard):} Because Iwaniec's modified linear-sieve weights $\tilde{\lambda}^\pm$ (both upper and \emph{lower} bounds) are short linear combinations of well-factorable functions~\cite{Iwaniec1980,Lichtman2023}, Bombieri--Friedlander--Iwaniec~\cite[Theorem~10]{BFI1986} (fixed residue $a = -2$) lifts the unconditional roughness exponent to $\theta < 4/7 \approx 0.5714$. Crucially, \textbf{Maynard~\cite{Maynard2020}} improved the level for general well-factorable weights with fixed residue from $4/7$ to \textbf{$\lambda = 7/12 \approx 0.5833$} (and $3/5$ for triply well-factorable weights), making $\theta < 7/12$ the true current plug-and-play linear-sieve ceiling.
+  \item \emph{Lichtman's variable level in $(7/12, 66/107)$:} As noted explicitly in~\cite[p.~5]{Lichtman2023}, Lichtman's uniform level $66/107 \approx 0.6168$ applies only to \emph{triply} well-factorable weights and does \emph{not} apply directly to $\tilde{\lambda}^\pm$. Instead, \cite[Proposition~6.6]{Lichtman2023} provides a variable level $\vartheta(t_1, t_2, t_3) \in [7/12, 66/107]$ requiring $t_1 \le 25/107 \approx 0.2336$ for the three-variable gain (falling below $7/12$ for $t_1 > 0.272$). Even under a hypothetical uniform level $66/107$, one remains well below $2/3 \approx 0.6667$.
+  \item \emph{Quantitative failure of one-step Buchstab + Chen switching at $z^{2/3}$:} Although $S(\mathcal{A}, x^{1/3})$ contains both parities ($\Omega(p+2) \in \{1, 2\}$) and thus does not hit the pure parity barrier, applying one step of Buchstab's identity
+  \[
+    S(\mathcal{A}, x^\rho) \;=\; S(\mathcal{A}, x^{\beta_0}) - \sum_{x^{\beta_0} \le q < x^\rho} S(\mathcal{A}_q, q)
+    \qquad (\rho = \theta/2)
+  \]
+  and bounding the subtracted terms for $t = \log q / \log x \in [1/4, 1/3]$ by the minimum of the linear-sieve upper bound $F_1((\lambda - t)/t)/(e^\gamma t^2)$ and the exact Chen--Iwaniec switching bound $\frac{2}{\lambda_{\mathrm{sw}}}\,\frac{1 + \log((1 - 2t)/t)}{t(1-t)}$ (covering $m = p'$ and $m = q_2 p''$, normalized to units of $2 C_2 x / (\log x)^2$) produces Table~\ref{tab:frontier} (verified by \texttt{verifica\_fronteira\_v2.py}).
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\caption{Exact roughness ceiling $\theta_{\max} = 2\rho_{\max}$ and normalized lower bound at $\theta = 2/3$ ($\rho = 1/3$, in units of $2 C_2 x / (\log x)^2$) for $S(\{p+2 : p \le x\}, x^\rho)$ under one-step Buchstab + Chen--Iwaniec switching.}
+\label{tab:frontier}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Distribution input ($\lambda$, $\lambda_{\mathrm{sw}}$) & \shortstack{Pure linear\\sieve $\theta_{\max}$} & \shortstack{1-step Buchstab\\+ Chen $\theta_{\max}$} & \shortstack{Value at\\$\theta = 2/3$} \\
+\midrule
+Bombieri--Vinogradov ($1/2$, $1/2$) [Lean~4 verified] & $0.50000$ & $0.50000$ & $-2.1785$ \\
+Bombieri--Friedlander--Iwaniec~\cite{BFI1986} ($4/7$, $4/7$) & $0.57143$ & $0.57146$ & $-0.9437$ \\
+Maynard~\cite{Maynard2020} ($7/12$, $7/12$) & $0.58333$ & $0.58357$ & $-0.7849$ \\
+Hypothetical uniform $66/107$ ($66/107$, $66/107$) & $0.61682$ & $0.61895$ & $-0.3923$ \\
+\midrule
+Hypothetical $2/3$ with BV switching ($2/3$, $1/2$) & $0.66667$ & $0.66667$ & $+0.0000$ \\
+Hypothetical $2/3$ with $2/3$ switching ($2/3$, $2/3$) & $0.66667$ & $0.67476$ & $+0.0717$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The reason for this sharp contrast with classical Chen ($p + 2 = P_2$ at $\lambda = 1/2$) is structural: Richert's weight subtracts only $\frac{1}{2}$ for semiprimes $q_1 q_2$ with $q_1 \in [x^\gamma, x^{1/3})$, retaining $P_2$ integers with small prime factors, whereas $S(z^{2/3}) = S(\mathcal{A}, x^{1/3})$ demands full weight~$1$ elimination of every prime $q \le x^{1/3}$. Consequently, the unconditional $x = 0$ frontier is now cleanly partitioned into two remaining open segments:
+\[
+  \underbrace{(0, 1/2)}_{\text{Lean~4 verified (\texttt{LemaBMeio})}}
+  \;\cup\;
+  \underbrace{[1/2, 2/3]}_{\text{open rough-sieve gap}}
+  \;\cup\;
+  \underbrace{(2/3, 1]}_{\text{open Buchstab coagulation tail}}.
+\]
+
+%======================================================================
+\section{Computational Certification up to \texorpdfstring{$W = 4 \times 10^{18}$}{W = 4e18} and Reconciled Coagulation Diagnostics}\label{sec:cert}
+%======================================================================
+
+\subsection{Rigorous Certification of Lemma~B for \texorpdfstring{$4 \le z \le 2 \times 10^9$}{4 <= z <= 2e9}}
 Let $\pi_2(x)$ denote the number of twin-prime pairs $(p, p+2)$ with $p \le x$, as in the tables of Oliveira e Silva~\cite{TOS}. Then $\pi_2(z^2) - \pi_2(z)$ counts the pairs with $z < p \le z^2$; since $z^2 - 1$ and $z^2$ are composite for $z \ge 3$, every such pair lies in $(z, z^2)$, so Lemma~B holds for $z$ as soon as $\pi_2(z^2) - \pi_2(z) > 0$. We use the exact tabulated values of $\pi_2(x)$ from~\cite{TOS} ($144{,}064$ table rows, $130{,}061$ distinct abscissae up to $x = 4 \times 10^{18}$, where $\pi_2(4 \times 10^{18}) = 3{,}023{,}463{,}123{,}235{,}320$). If $x_j \le z < x_{j+1}$ are consecutive tabulated abscissae and $Y_j$ is the largest tabulated abscissa with $Y_j \le x_j^2$, then by monotonicity
 \[
   \pi_2(z^2) - \pi_2(z) \;\ge\; \pi_2(Y_j) - \pi_2(x_{j+1}).
@@ -308,31 +439,41 @@ All $47{,}028$ consecutive intervals $[x_j, x_{j+1})$ covering $[4, 2 \times 10^
 \]
 with ratio $0.83295$ to the primorial-wheel expectation $\frac{W}{2} \prod_{3 \le p \le z}(1 - 2/p)$ (the survivor density is $\frac{1}{2} \cdot \frac{1}{3} \prod_{5 \le p \le z}(1 - 2/p)$). Along the decades $z = 10^2, 10^3, \dots, 10^7$ this ratio decreases from $1.0288$ to $0.8475$, toward the Hardy--Littlewood/Mertens limit $e^{2\gamma}/4 \approx 0.79305$.
 
-\subsection{Direct $x = 0$ Coagulation-Energy Diagnostics}
-Table~\ref{tab:coag} records the exact prime-by-prime evolution of $E(q)$ on $(z, z^2)$ at $z = 300$ and $z = 1000$, verifying Theorem~\ref{thm:smoluchowski} to the integer at every isolated-kill prime.
+\subsection{Direct \texorpdfstring{$x = 0$}{x = 0} Coagulation-Energy Diagnostics (Reconciled in v2.0)}
+Table~\ref{tab:coag} records the exact prime-by-prime evolution of $E(q)$ on $(z, z^2)$ at $z = 300$ and $z = 1000$ (reproduced by \texttt{verifica\_fronteira\_v2.py}), verifying Theorem~\ref{thm:smoluchowski} to the integer at every isolated-kill prime.
 
 \begin{table}[h]
 \centering
-\caption{Exact Smoluchowski coagulation-energy diagnostics on $(z, z^2)$ ($x = 0$).}
+\caption{Exact Smoluchowski coagulation-energy diagnostics on $(z, z^2)$ ($x = 0$), reconciled in v2.0.}
 \label{tab:coag}
+\footnotesize
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-Quantity & $z = 300$ & $z = 1000$ & Poisson / BBGKY limit \\
+Quantity & $z = 300$ & $z = 1000$ & Poisson / BBGKY reference \\
 \midrule
 Window length $L = z^2 - z - 1$ & $89{,}699$ & $998{,}999$ & $z^2$ \\
-Survivors $|S(z)|$ & $1{,}097$ & $8{,}134$ & $\sim \frac{C_2 z^2}{2(\log z)^2}$ \\
+Tail-entry survivors $|S(z^{2/3})|$ & $2{,}395$ & $19{,}269$ & $\asymp z^2 / (\log z)^2$ \\
+Final survivors $|S(z)|$ & $1{,}097$ & $8{,}134$ & $\sim \frac{C_2 z^2}{2(\log z)^2}$ \\
 $E(z) / ((L+1)\,\bar{g})$ & $1.7989$ & $1.8571$ & $2.0000$ \\
 Cauchy--Schwarz floor $(L+1)^2 / E(z)$ & $610.4$ & $4{,}380.5$ & $0.500\,|S(z)|$ \\
 Tail growth ratio $E(z) / E(z^{2/3})$ & $2.5083$ & $2.6644$ & $O(1)$ \\
 Adjacent double-kills in $q \in (z^{2/3}, z]$ & $0 / 1{,}298$ & $1 / 11{,}135$ & $o(1)$ \\
-Kill-weighted BBGKY $\overline{\beta}_{\mathrm{tail}}$ & $0.9801$ & $0.9921$ & $1.0000$ \\
-Tail sum $\sum_{z^{2/3} < q \le z} \eta(q)$ & $\approx 0.92$ & $\approx 0.98$ & vs.\ threshold $2\log z \approx 13.8$ \\
+Kill-weighted BBGKY ratio $\mathrm{mean}_K(ac)/\bar{g}^2$ & $0.9801$ & $0.9921$ & $1.0000$ \\
+Kill-weighted Thm.~\ref{thm:bbgky} factor $\overline{\beta}_{\mathrm{eff}} = \mathrm{mean}_K\!\left(\frac{2ac}{E/|S|}\right)$ & $1.1971$ & $1.1467$ & $1.0000$ \\
+Tail log-increment $\sum_{z^{2/3} < q \le z} \ln(1 + \eta_q) = \ln(E(z)/E(z^{2/3}))$ & $0.9196$ & $0.9800$ & $\ll$ tail threshold \\
+Tail linear sum $\sum_{z^{2/3} < q \le z} \eta_q$ & $0.9333$ & $0.9857$ & $\ll$ tail threshold \\
+Exact Gronwall threshold $\log((L+1)^2/(2E(3)))$ & $8.92$ & $11.33$ & leading $2\log z = 11.41,\, 13.82$ \\
+Tail Gronwall budget $\log((L+1)^2/(2E(z^{2/3})))$ & $6.64$ & $8.67$ & $O(\log z)$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
+\begin{remark}[Reconciliation of Table~\ref{tab:coag} from v1.0.1 to v2.0]
+Three labeling imprecisions in Table~2 of v1.0.1 are explicitly resolved above: (i)~the values $0.9801$ and $0.9921$ measure the BBGKY independence ratio $\mathrm{mean}_K(ac)/\bar{g}^2$ (which replaces $E/(|S|\bar{g}^2)$ by its exponential-distribution limit $2$), whereas the literal Theorem~\ref{thm:bbgky} multiplier $\overline{\beta}_{\mathrm{eff}} = \frac{2\,\mathrm{mean}_K(ac)}{E/|S|}$ equals $1.1971$ and $1.1467$ because the surviving gaps have sub-exponential variance $E/(|S|\bar{g}^2) \approx 1.64$--$1.73 < 2$; (ii)~the figures $0.92$ and $0.98$ reported as $\sum \eta_q$ in v1.0.1 were in fact $\sum \ln(1+\eta_q) = 0.9196, 0.9800$, while the literal sum $\sum \eta_q$ is $0.9333, 0.9857$; and (iii)~the exact Gronwall thresholds ($8.92, 11.33$ full; $6.64, 8.67$ tail) are listed alongside the leading asymptotic $2\log z = 11.41, 13.82$. All qualitative conclusions remain unchanged: the observed tail coagulation increment stays roughly an order of magnitude below the non-gelification threshold.
+\end{remark}
+
 %======================================================================
-\begin{thebibliography}{9}
+\begin{thebibliography}{15}
 
 \bibitem{ArzenoHaar2026}
 L.~Arzeno, \emph{Sieve Symmetry, Unit-Group Antiperiodicity, and the Multiscale Haar-Wavelet Reduction of DC-Cancellation Transfer Below the Cubic H\"older Barrier}, Preprint v1.0.0, Zenodo (2026), DOI: \texttt{10.5281/zenodo.24936649}.
@@ -345,6 +486,30 @@ L.~Arzeno, \emph{Filtered $2$-Selmer Rigidity and Structural Parity Obstructions
 
 \bibitem{ArzenoP12}
 L.~Arzeno, \emph{Uncertainty Relations in Twin-Prime Frameworks: Exact Robertson--Heisenberg Isolation for the Discrete Dirac Operator and Four Structural Trade-Offs}, Preprint (2026).
+
+\bibitem{BFI1986}
+E.~Bombieri, J.~B.~Friedlander, and H.~Iwaniec, \emph{Primes in arithmetic progressions to large moduli}, Acta Math.\ \textbf{156} (1986), 203--251.
+
+\bibitem{Chen1973}
+J.~R.~Chen, \emph{On the representation of a large even integer as the sum of a prime and the product of at most two primes}, Sci.\ Sinica \textbf{16} (1973), 157--176.
+
+\bibitem{DHR1988}
+H.~G.~Diamond, H.~Halberstam, and H.-E.~Richert, \emph{Combinatorial sieves of dimension exceeding one}, J.\ Number Theory \textbf{28} (1988), 306--346.
+
+\bibitem{PaperLib}
+Google DeepMind, \emph{Formal Papers Library (\texttt{PaperLib}, tag \texttt{v4.36.0}, commit \texttt{73c76b4})}, \url{https://github.com/google-deepmind/formal-papers}.
+
+\bibitem{HalberstamRichert1974}
+H.~Halberstam and H.-E.~Richert, \emph{Sieve Methods}, Academic Press, London (1974).
+
+\bibitem{Iwaniec1980}
+H.~Iwaniec, \emph{A new form of the error term in the linear sieve}, Acta Arith.\ \textbf{37} (1980), 307--320.
+
+\bibitem{Lichtman2023}
+J.~D.~Lichtman, \emph{Primes in arithmetic progressions to large moduli and shifted primes without large prime factors}, arXiv:2309.08522 (2023).
+
+\bibitem{Maynard2020}
+J.~Maynard, \emph{Primes in arithmetic progressions to large moduli~I: Fixed residue classes}, Mem.\ Amer.\ Math.\ Soc.\ (arXiv:2006.07088, 2020).
 
 \bibitem{TOS}
 T.~Oliveira e Silva, \emph{Tables of values of $\pi(x)$ and of $\pi_2(x)$}, \url{https://sweet.ua.pt/tos/primes.html} (files \texttt{2b00}, \texttt{2d00}--\texttt{2d15}; accessed December 7, 2026).
