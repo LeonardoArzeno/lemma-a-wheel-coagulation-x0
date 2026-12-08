@@ -41,3 +41,12 @@ All **9 Lean 4 modules (4,275 lines)** compile cleanly with exit code `0`, zero 
 ## Related Work
 
 - Prior Haar-wavelet wheel reduction: [`LeonardoArzeno/dc-transfer-haar-wheel`](https://github.com/LeonardoArzeno/dc-transfer-haar-wheel), DOI: [10.5281/zenodo.24936649](https://doi.org/10.5281/zenodo.24936649).
+
+## Zenodo records and commits
+
+Each Zenodo record below corresponds to the source state of the commit next to it.
+
+| Zenodo record | Commit |
+|---|---|
+| [10.5281/zenodo.24960068](https://doi.org/10.5281/zenodo.24960068) (Paper 15 v2.0.0) | [`299e3210ec29120de1a7d4ff2668b447cf3baba1`](https://github.com/LeonardoArzeno/lemma-a-wheel-coagulation-x0/tree/299e3210ec29120de1a7d4ff2668b447cf3baba1) (tag `v2.0.0`) |
+| [10.5281/zenodo.24946083](https://doi.org/10.5281/zenodo.24946083) (Paper 15 v1.0.1) | [`6618a41978cc6fa892804be44e70e31e653f43d6`](https://github.com/LeonardoArzeno/lemma-a-wheel-coagulation-x0/tree/6618a41978cc6fa892804be44e70e31e653f43d6) (tag `v1.0.1`) |
